@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理中心 · 我的训练台</title>
+<style>
+:root{--bg:#060B12;--panel:#0B1420;--panel2:#0E1826;--line:rgba(0,229,255,.14);--txt:#E8F4FF;--dim:#7D93AB;--cyan:#00E5FF;--lime:#7CFF3D;--orange:#FF6B3D;--red:#FF6B6B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;padding:20px 14px 60px}
+.wrap{max-width:1060px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+header h1{font-size:17px;letter-spacing:.12em}
+header h1 span{font-size:10px;color:var(--dim);letter-spacing:.25em;display:block;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:rgba(0,229,255,.06);
+color:var(--txt);font-size:12px;cursor:pointer;text-decoration:none;letter-spacing:.05em}
+.acts button:hover,.acts a:hover{background:rgba(0,229,255,.14)}
+
+/* ---- 导航 ---- */
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.nav button{padding:8px 16px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--dim);
+font-size:13px;cursor:pointer;letter-spacing:.06em}
+.nav button:hover{color:var(--txt)}
+.nav button.on{background:rgba(0,229,255,.14);border-color:rgba(0,229,255,.45);color:var(--cyan)}
+.page{display:none}
+.page.on{display:block}
+
+/* ---- 概览 ---- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
+.card label{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.08em;margin-bottom:7px}
+.card b{font-size:21px;font-variant-numeric:tabular-nums}
+.card b i{font-style:normal;font-size:11px;color:var(--dim);margin-left:3px}
+.card.hot b{color:var(--cyan)} .card.ok b{color:var(--lime)} .card.warn b{color:var(--orange)}
+.sec{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin-bottom:14px}
+.sec h2{font-size:13px;letter-spacing:.1em;margin-bottom:12px;color:var(--cyan)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#00E5FF,#2E7CF6);min-height:3px}
+.bar em{font-style:normal;font-size:9.5px;color:var(--dim);white-space:nowrap}
+.bar span{font-size:9.5px;color:var(--dim)}
+.recent{display:flex;flex-direction:column;gap:6px}
+.recent div{display:flex;gap:10px;font-size:12px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.03)}
+.recent b{color:var(--cyan);min-width:64px;font-variant-numeric:tabular-nums}
+.recent span{flex:1}
+.kvrow{display:flex;gap:8px;flex-wrap:wrap}
+.kv{padding:6px 12px;border-radius:9px;border:1px solid var(--line);font-size:12px;background:rgba(255,255,255,.03)}
+.kv i{font-style:normal;color:var(--cyan);margin-left:6px}
+.kv.off{opacity:.5}
+
+/* ---- 数据管理 ---- */
+.ttabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ttabs button{padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--dim);
+font-size:12px;cursor:pointer;letter-spacing:.04em}
+.ttabs button.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.5);color:var(--txt)}
+.ttabs button i{font-style:normal;font-size:10px;color:var(--cyan);margin-left:5px}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.toolbar input{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(0,229,255,.05);
+color:var(--txt);font-size:12.5px;outline:none;width:220px}
+.btn{padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:rgba(0,229,255,.07);color:var(--txt);font-size:12px;cursor:pointer}
+.btn:hover{background:rgba(0,229,255,.16)}
+.btn.primary{background:linear-gradient(90deg,#00E5FF,#2E7CF6);border:none;color:#04121C;font-weight:700}
+.btn.danger{color:var(--red);border-color:rgba(255,107,107,.3)}
+.btn.ok{color:var(--lime)}
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.grid{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+table.grid th{text-align:left;padding:9px 10px;color:var(--dim);font-size:10.5px;letter-spacing:.08em;
+border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(255,255,255,.02)}
+table.grid td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;max-width:220px;
+overflow:hidden;text-overflow:ellipsis}
+table.grid tr:hover td{background:rgba(0,229,255,.05);cursor:pointer}
+table.grid td.op{white-space:nowrap}
+table.grid td.op button{padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:11px;cursor:pointer;margin-right:5px}
+table.grid td.op button.del{color:var(--red);border-color:rgba(255,107,107,.3)}
+.empty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px;letter-spacing:.1em}
+.cnt{font-size:11px;color:var(--dim);letter-spacing:.08em}
+
+/* ---- 编辑弹层 ---- */
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,6,12,.78);
+backdrop-filter:blur(4px);z-index:60;padding:14px}
+#modal.on{display:flex}
+.mcard{width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--panel2);border:1px solid var(--line);
+border-radius:14px;padding:18px}
+.mcard h2{font-size:14px;letter-spacing:.1em;margin-bottom:14px;color:var(--cyan)}
+.mcard h2 span{color:var(--dim);font-size:11px;margin-left:8px}
+.frow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.frow label{width:92px;flex:none;font-size:12px;color:var(--dim);text-align:right}
+.frow input,.frow select,.frow textarea{flex:1;padding:8px 11px;border-radius:9px;border:1px solid var(--line);
+background:rgba(0,229,255,.05);color:var(--txt);font-size:13px;outline:none;font-family:inherit}
+.frow textarea{min-height:64px;resize:vertical;font-family:Consolas,monospace;font-size:12px}
+.frow input:focus,.frow textarea:focus,.frow select:focus{border-color:rgba(0,229,255,.5)}
+.setrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.setrow input{width:76px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,229,255,.05);
+color:var(--txt);font-size:12.5px;outline:none;text-align:center}
+.setrow button{padding:5px 10px;border-radius:8px;border:1px solid rgba(255,107,107,.3);background:transparent;color:var(--red);font-size:11px;cursor:pointer}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.fatigueVal{font-size:12px;color:var(--cyan);min-width:36px;text-align:right}
+
+/* ---- 动作库 ---- */
+.exbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.exbar input{padding:8px 12px;border-radius:9px;border:1px solid var(--line);
+background:rgba(0,229,255,.05);color:var(--txt);font-size:12.5px;outline:none;width:220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{padding:6px 13px;border-radius:18px;border:1px solid var(--line);background:transparent;
+color:var(--dim);font-size:12px;cursor:pointer;letter-spacing:.03em}
+.chips button:hover{color:var(--txt)}
+.chips button.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.5);color:var(--cyan)}
+.chips button i{font-style:normal;font-size:10px;color:var(--cyan);margin-left:4px}
+.chips-label{font-size:11px;color:var(--dim);align-self:center;margin-right:2px;letter-spacing:.08em}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.excard{border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+.excard .vbadge{position:absolute;top:6px;right:6px;font-style:normal;font-size:14px;
+background:rgba(3,10,18,.75);border-radius:7px;padding:3px 6px;line-height:1}
+.vembed iframe,.vembed video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;
+border:1px solid var(--line);background:#000}
+.excard:hover{border-color:rgba(0,229,255,.4);background:var(--panel2)}
+.excard img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:rgba(255,255,255,.04)}
+.excard .t{padding:9px 11px 11px}
+.excard .t b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.excard .t span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.morebtn{display:block;margin:14px auto 0;padding:8px 26px;border-radius:9px;border:1px solid var(--line);
+background:rgba(0,229,255,.06);color:var(--txt);font-size:12.5px;cursor:pointer}
+.morebtn:hover{background:rgba(0,229,255,.14)}
+
+/* ---- 网站内容（肌肉图谱） ---- */
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mitem{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:12px 14px;cursor:pointer;transition:.15s}
+.mitem:hover{border-color:rgba(0,229,255,.4);background:var(--panel2)}
+.mitem b{font-size:13.5px;display:block}
+.mitem .en{font-size:10px;color:var(--dim);margin:2px 0 8px;display:block}
+.mitem .st{display:flex;align-items:center;gap:7px;font-size:11px}
+.mitem .st i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.mitem .st i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--f,30%);border-radius:3px;background:var(--fc,#00E5FF)}
+.mitem .exn{margin-top:7px;font-size:10.5px;color:var(--dim)}
+.lvbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.srcTag{font-size:10.5px;padding:3px 10px;border-radius:10px}
+.srcTag.cloud{color:var(--lime);border:1px solid rgba(124,255,61,.3);background:rgba(124,255,61,.07)}
+.srcTag.local{color:var(--dim);border:1px solid var(--line)}
+.exrow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.exrow .frow label{width:70px}
+.exhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+.exhead b{font-size:12px;color:var(--cyan);letter-spacing:.08em}
+.pwbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
+.pwbox h2{font-size:13px;letter-spacing:.1em;margin-bottom:12px;color:var(--cyan)}
+.pwbox .f{display:flex;gap:8px;flex-wrap:wrap}
+.pwbox input{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(0,229,255,.05);
+color:var(--txt);font-size:13px;outline:none;width:200px}
+.exportlist{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 20px;border-radius:10px;
+background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.4);color:var(--txt);font-size:13px;
+opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+
+/* ---- 窄屏：表格中间列折叠，只留主键 + 操作列（审计 P2） ---- */
+@media (max-width:760px){
+  table.grid{min-width:0}
+  table.grid th:nth-child(n+4):not(:last-child),
+  table.grid td:nth-child(n+4):not(:last-child){display:none}
+  .mcard{width:96vw}
+  .frow{flex-wrap:wrap}
+  .frow label{width:70px;text-align:left}
+  .nav button{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>管理中心<span>ADMIN CONSOLE · FIT-TWIN</span></h1>
+    <div class="acts">
+      <a href="/index.html">← 返回训练台</a>
+      <button id="btn-logout">退出登录</button>
+    </div>
+  </header>
+
+  <div class="nav" id="nav">
+    <button data-p="dash" class="on">概览</button>
+    <button data-p="data">数据管理</button>
+    <button data-p="content">网站内容</button>
+    <button data-p="exlib">动作库</button>
+    <button data-p="sys">系统设置</button>
+  </div>
+
+  <!-- ========== 概览 ========== -->
+  <div class="page on" id="pg-dash">
+    <div class="cards" id="dash-cards"></div>
+    <div class="sec">
+      <h2>近 8 周训练容量</h2>
+      <div class="bars" id="dash-bars"></div>
+    </div>
+    <div class="sec">
+      <h2>数据表</h2>
+      <div class="kvrow" id="dash-tables"></div>
+    </div>
+    <div class="sec">
+      <h2>最近训练</h2>
+      <div class="recent" id="dash-recent"></div>
+    </div>
+  </div>
+
+  <!-- ========== 数据管理 ========== -->
+  <div class="page" id="pg-data">
+    <div class="ttabs" id="ttabs"></div>
+    <div class="toolbar">
+      <input id="q" type="text" placeholder="搜索关键字…">
+      <button class="btn primary" id="btn-add">＋ 新增</button>
+      <button class="btn" id="btn-export">导出 CSV</button>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="gridwrap" id="gridbox"><div class="empty">选择一张表</div></div>
+  </div>
+
+  <!-- ========== 网站内容 ========== -->
+  <div class="page" id="pg-content">
+    <div class="lvbar">
+      <span class="cnt">肌肉图谱配置</span>
+      <span class="srcTag local" id="src-tag">本地默认</span>
+      <span class="cnt" id="src-ts"></span>
+      <span style="flex:1"></span>
+      <button class="btn danger" id="btn-reset">恢复默认</button>
+    </div>
+    <p class="cnt" style="margin-bottom:12px;line-height:1.8">点击任意肌肉卡片编辑「当前状态」与「训练计划」，保存后<b style="color:var(--lime)">前台肌肉图谱页立即生效</b>（无需重新部署）。</p>
+    <div class="mlist" id="mlist"></div>
+  </div>
+
+  <!-- ========== 动作库 ========== -->
+  <div class="page" id="pg-exlib">
+    <div class="exbar">
+      <input id="exq" type="text" placeholder="搜索动作（中文/英文/肌群）…">
+      <span class="cnt" id="excnt"></span>
+    </div>
+    <div class="chips" id="expart-chips"><span class="chips-label">部位</span></div>
+    <div class="chips" id="exequip-chips"><span class="chips-label">器械</span></div>
+    <div class="exgrid" id="exgrid"><div class="empty">加载中…</div></div>
+    <button class="morebtn" id="exmore" style="display:none">加载更多</button>
+    <p class="cnt" style="margin-top:14px;line-height:1.8">动作库为静态数据（1,324 个标准动作 + 动画演示），此处用于浏览查阅；前台入口在「动作手册 → 全量库」标签页。图片素材 © Gym visual，个人使用免费。</p>
+  </div>
+
+  <!-- ========== 系统设置 ========== -->
+  <div class="page" id="pg-sys">
+    <div class="pwbox" style="margin-bottom:14px">
+      <h2>修改访问密码</h2>
+      <div class="f">
+        <input id="pw-old" type="password" placeholder="旧密码">
+        <input id="pw-new" type="password" placeholder="新密码（至少4位）">
+        <button class="btn primary" id="btn-pw">保存</button>
+      </div>
+    </div>
+    <div class="pwbox">
+      <h2>数据导出（CSV，Excel 直接打开）</h2>
+      <div class="exportlist" id="exportlist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑弹层 -->
+<div id="modal"><div class="mcard" id="mcard"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="static/config/muscles.js"></script>
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast show';
+  clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 1800);
+}
+function api(path, opt) {
+  return fetch(path, opt || {}).then(function (r) {
+    if (r.status === 401) { location.reload(); throw new Error('unauth'); }
+    return r.json();
+  });
+}
+function post(path, obj) {
+  return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+
+/* ================= 导航 ================= */
+[].forEach.call($('nav').children, function (b) {
+  b.onclick = function () {
+    [].forEach.call($('nav').children, function (x) { x.className = ''; });
+    b.className = 'on';
+    [].forEach.call(document.querySelectorAll('.page'), function (p) { p.className = 'page'; });
+    $('pg-' + b.getAttribute('data-p')).className = 'page on';
+    if (b.getAttribute('data-p') === 'dash') loadDash();
+    if (b.getAttribute('data-p') === 'content') loadContent();
+    if (b.getAttribute('data-p') === 'exlib') loadExlib();
+  };
+});
+
+/* ================= 概览 ================= */
+var WEEK_ZH = { sets: '训练组', records: '训练记录', body: '身体数据', members: '会员', checkins: '打卡', devices: '设备', compete: '比赛', feedbacks: '反馈' };
+function loadDash() {
+  api('/api/admin/stats').then(function (s) {
+    var w = s.thisWeek || {};
+    $('dash-cards').innerHTML =
+      '<div class="card hot"><label>本周训练（次）</label><b>' + (w.sessions || 0) + '</b></div>' +
+      '<div class="card hot"><label>本周组数</label><b>' + (w.sets || 0) + '</b></div>' +
+      '<div class="card ok"><label>本周 PR</label><b>' + (w.prs || 0) + '</b></div>' +
+      '<div class="card ok"><label>连续训练（天）</label><b>' + (s.streak || 0) + '</b></div>' +
+      '<div class="card"><label>累计训练组</label><b>' + (s.totalSets || 0) + '</b></div>' +
+      '<div class="card"><label>累计容量<i>kg·次</i></label><b>' + (s.totalVolume || 0) + '</b></div>';
+    var max = Math.max.apply(null, (s.weeks || []).map(function (x) { return x.volume || 0; }).concat([1]));
+    $('dash-bars').innerHTML = (s.weeks || []).map(function (x) {
+      var h = Math.max(3, Math.round((x.volume || 0) / max * 92));
+      return '<div class="bar"><span>' + (x.volume || 0) + '</span><i style="height:' + h + 'px"></i>' +
+        '<em>' + (x.prs ? 'PR×' + x.prs : '') + '</em><span>' + x.start.slice(5) + '</span></div>';
+    }).join('');
+    $('dash-tables').innerHTML = (s.tables || []).map(function (t) {
+      return '<span class="kv">' + (WEEK_ZH[t.name] || t.name) + '<i>' + t.count + '</i></span>';
+    }).join('') + (s.contentKeys || []).filter(function (c) {
+      /* 只展示后台真正有编辑入口的内容键，避免「状态卡没有对应入口」 */
+      return c.key === 'muscles' || c.key === 'exvideos';
+    }).map(function (c) {
+      var zh = { muscles: '肌肉图谱配置', exvideos: '动作视频' }[c.key] || c.key;
+      return '<span class="kv' + (c.exists ? '' : ' off') + '">' + zh + (c.exists ? '<i>已配置</i>' : '<i>未配置</i>') + '</span>';
+    }).join('');
+    $('dash-recent').innerHTML = (s.recent && s.recent.length) ? s.recent.map(function (r) {
+      return '<div><b>' + r.date + '</b><span>' + (r.ex || '—') + '</span><span>' + r.n + ' 组</span></div>';
+    }).join('') : '<div class="empty" style="padding:16px 0">还没有训练记录，去「今日训练」练一组吧</div>';
+  });
+}
+
+/* ================= 数据管理 ================= */
+var EX_IDS = ['squat','hinge','lunge','bench','ohp','pushdown','pullup','row','curl','carry','hangraise','antirotate'];
+var EX_ZH = { squat:'杠铃深蹲',hinge:'罗马尼亚硬拉',lunge:'保加利亚分腿蹲',bench:'杠铃卧推',ohp:'站姿肩推',pushdown:'绳索三头下压',pullup:'引体向上',row:'俯身划船',curl:'哑铃弯举',carry:'农夫行走',hangraise:'悬垂举腿',antirotate:'帕洛夫抗旋' };
+var TABLES = {
+  sets: { zh: '训练组', cols: [
+    { k: 'date', zh: '日期', type: 'date' },
+    { k: 'ex', zh: '动作', type: 'exid' },
+    { k: 'sets', zh: '组明细', type: 'sets' },
+    { k: 'rpe', zh: 'RPE', type: 'num' },
+    { k: 'dur', zh: '时长(分)', type: 'num' },
+    { k: 'note', zh: '备注', type: 'text' } ] },
+  records: { zh: '训练记录', cols: [
+    { k: 'd', zh: '日期', type: 'date' },
+    { k: 'sport', zh: '类型', type: 'text' },
+    { k: 'dur', zh: '时长(分)', type: 'num' },
+    { k: 'rpe', zh: 'RPE', type: 'num' },
+    { k: 'vol', zh: '容量', type: 'num' },
+    { k: 'au', zh: 'AU', type: 'num' },
+    { k: 'note', zh: '备注', type: 'text' } ] },
+  body: { zh: '身体数据', cols: [
+    { k: 'date', zh: '日期', type: 'date' },
+    { k: 'weight', zh: '体重 kg', type: 'num' },
+    { k: 'fat', zh: '体脂 %', type: 'num' },
+    { k: 'waist', zh: '腰围', type: 'num' },
+    { k: 'chest', zh: '胸围', type: 'num' },
+    { k: 'arm', zh: '臂围', type: 'num' },
+    { k: 'thigh', zh: '腿围', type: 'num' },
+    { k: 'rhr', zh: '静息心率', type: 'num' },
+    { k: 'sleep', zh: '睡眠 h', type: 'num' },
+    { k: 'hrv', zh: 'HRV', type: 'num' } ] },
+  checkins: { zh: '打卡', cols: [
+    { k: 'date', zh: '日期', type: 'date' },
+    { k: 'memberId', zh: '会员ID', type: 'text' },
+    { k: 'minutes', zh: '时长(分)', type: 'num' },
+    { k: 'zone', zh: '区域', type: 'text' },
+    { k: 'hr', zh: '心率', type: 'num' } ] },
+  members: { zh: '会员', json: true },
+  devices: { zh: '设备', json: true },
+  compete: { zh: '比赛成绩', json: true },
+  feedbacks: { zh: '反馈', json: true }
+};
+var dstate = { table: 'sets', rows: [] };
+
+function fmtCell(c, row) {
+  var v = row[c.k];
+  if (c.type === 'sets') {
+    return (Array.isArray(v) ? v : []).map(function (g) { return (g.w || 0) + '×' + (g.r || 0); }).join('  ') || '—';
+  }
+  if (c.k === 'ex') return EX_ZH[v] || v || '—';
+  return (v === undefined || v === null || v === '') ? '—' : String(v);
+}
+
+function loadTabs() {
+  api('/api/admin/tables').then(function (list) {
+    $('ttabs').innerHTML = list.filter(function (t) { return TABLES[t.name]; }).map(function (t) {
+      return '<button data-t="' + t.name + '">' + TABLES[t.name].zh + '<i>' + t.count + '</i></button>';
+    }).join('');
+    [].forEach.call($('ttabs').children, function (b) {
+      b.onclick = function () { dstate.table = b.getAttribute('data-t'); loadTabs2(); loadRows(); };
+    });
+    if (!$('ttabs').children.length) return;
+    loadTabs2();
+    loadRows();
+  });
+  function loadTabs2() {
+    [].forEach.call($('ttabs').children, function (b) {
+      b.className = b.getAttribute('data-t') === dstate.table ? 'on' : '';
+    });
+  }
+}
+
+function loadRows() {
+  api('/api/admin/rows?table=' + dstate.table).then(function (j) {
+    dstate.rows = j.rows || [];
+    renderGrid();
+  });
+}
+
+function renderGrid() {
+  var cfg = TABLES[dstate.table];
+  var q = ($('q').value || '').trim().toLowerCase();
+  var rows = dstate.rows;
+  if (q) rows = rows.filter(function (r) {
+    return JSON.stringify(r.data).toLowerCase().indexOf(q) >= 0 || String(r.id).toLowerCase().indexOf(q) >= 0;
+  });
+  $('cnt').textContent = '共 ' + rows.length + ' 行' + (q ? '（筛选自 ' + dstate.rows.length + '）' : '');
+  var box = $('gridbox');
+  if (!rows.length) { box.innerHTML = '<div class="empty">没有匹配的数据</div>'; return; }
+
+  if (cfg.json) {
+    box.innerHTML = '<table class="grid"><thead><tr><th>ID</th><th>内容预览</th><th class="op">操作</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        var d = r.data || {};
+        var pv = d.name || d.event || d.id || '';
+        return '<tr data-i="' + i + '"><td>' + r.id + '</td><td>' + pv + ' <span style="color:var(--dim);font-size:10.5px">' +
+          JSON.stringify(d).slice(0, 60) + '…</span></td>' +
+          '<td class="op"><button data-act="edit">编辑</button><button class="del" data-act="del">删除</button></td></tr>';
+      }).join('') + '</tbody></table>';
+  } else {
+    box.innerHTML = '<table class="grid"><thead><tr><th>' +
+      cfg.cols.map(function (c) { return c.zh; }).join('</th><th>') +
+      '</th><th class="op">操作</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        return '<tr data-i="' + i + '"><td>' + cfg.cols.map(function (c) { return fmtCell(c, r.data); }).join('</td><td>') +
+          '</td><td class="op"><button data-act="edit">编辑</button><button class="del" data-act="del">删除</button></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  [].forEach.call(box.querySelectorAll('tr[data-i]'), function (tr) {
+    var i = +tr.getAttribute('data-i');
+    tr.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (b.getAttribute('data-act') === 'edit') openEditor(rows[i]);
+        else delRow(rows[i]);
+      };
+    });
+  });
+}
+$('q').addEventListener('input', renderGrid);
+
+function openEditor(row) {
+  var cfg = TABLES[dstate.table];
+  var isNew = !row;
+  var data = row ? row.data : defaultRow(dstate.table);
+  var id = row ? row.id : '';
+  var html = '<h2>' + (isNew ? '新增' : '编辑') + ' · ' + cfg.zh + (id ? '<span>' + id + '</span>' : '') + '</h2>';
+  if (cfg.json) {
+    html += '<div class="frow"><label>JSON</label><textarea id="f-json" spellcheck="false">' +
+      JSON.stringify(data, null, 2).replace(/</g, '&lt;') + '</textarea></div>';
+  } else {
+    cfg.cols.forEach(function (c) {
+      var v = data[c.k];
+      if (c.type === 'sets') {
+        html += '<div class="frow"><label>组明细</label><div style="flex:1" id="f-sets">' +
+          (Array.isArray(v) ? v : []).map(function (g) { return setRowHtml(g.w, g.r); }).join('') +
+          '</div><button class="btn" id="btn-addset">＋组</button></div>';
+      } else if (c.type === 'exid') {
+        html += '<div class="frow"><label>' + c.zh + '</label><select id="f-' + c.k + '">' +
+          EX_IDS.map(function (x) { return '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + EX_ZH[x] + '</option>'; }).join('') +
+          '</select></div>';
+      } else if (c.type === 'textarea') {
+        html += '<div class="frow"><label>' + c.zh + '</label><textarea id="f-' + c.k + '">' + (v || '') + '</textarea></div>';
+      } else {
+        html += '<div class="frow"><label>' + c.zh + '</label><input id="f-' + c.k + '" type="' +
+          (c.type === 'num' ? 'number' : (c.type === 'date' ? 'date' : 'text')) + '" step="any" value="' + (v === undefined || v === null ? '' : String(v)).replace(/"/g, '&quot;') + '"></div>';
+      }
+    });
+  }
+  html += '<div class="mfoot"><button class="btn" id="m-cancel">取消</button><button class="btn primary" id="m-save">保存</button></div>';
+  $('mcard').innerHTML = html;
+  $('modal').className = 'on';
+
+  /* 组明细子编辑器 */
+  if (!cfg.json) {
+    var setsBox = $('f-sets');
+    if (setsBox) {
+      $('btn-addset').onclick = function () {
+        setsBox.insertAdjacentHTML('beforeend', setRowHtml('', ''));
+        bindSetRows();
+      };
+      function bindSetRows() {
+        [].forEach.call(setsBox.querySelectorAll('.setrow button'), function (b) {
+          b.onclick = function () { b.parentNode.remove(); };
+        });
+      }
+      bindSetRows();
+    }
+  }
+  $('m-cancel').onclick = function () { $('modal').className = ''; };
+  $('modal').onclick = function (e) { if (e.target === $('modal')) $('modal').className = ''; };
+  $('m-save').onclick = function () {
+    var out;
+    if (cfg.json) {
+      try { out = JSON.parse($('f-json').value); }
+      catch (e) { toast('JSON 格式不对：' + e.message); return; }
+    } else {
+      out = data || {};
+      cfg.cols.forEach(function (c) {
+        var el = $('f-' + c.k);
+        if (!el) return;
+        if (c.type === 'num') out[c.k] = +el.value || 0;
+        else if (c.type === 'sets') {
+          var arr = [];
+          [].forEach.call($('f-sets').querySelectorAll('.setrow'), function (sr) {
+            var w = sr.querySelector('.sw').value, r = sr.querySelector('.sr').value;
+            if (w !== '' || r !== '') arr.push({ w: +w || 0, r: +r || 0 });
+          });
+          out[c.k] = arr;
+        }
+        else if (c.type === 'date') out[c.k] = el.value || today();
+        else out[c.k] = el.value;
+      });
+      if (out.ex && typeof out.ex === 'string') out.ex = out.ex.trim();
+    }
+    post('/api/admin/save', { table: dstate.table, id: id || (out.id || null), data: out })
+      .then(function (j) {
+        if (j.ok) { toast('已保存'); $('modal').className = ''; loadRows(); loadTabs(); loadDash(); }
+      });
+  };
+}
+function setRowHtml(w, r) {
+  return '<div class="setrow"><input class="sw" type="number" step="any" placeholder="kg" value="' + (w || '') + '">' +
+    '<span style="color:var(--dim);font-size:11px">×</span>' +
+    '<input class="sr" type="number" placeholder="次" value="' + (r || '') + '">' +
+    '<button>删</button></div>';
+}
+function defaultRow(t) {
+  /* 审计 P2：新增行不再预填 60kg×8 之类的假数据，留空由用户填写 */
+  if (t === 'sets') return { id: 'new-' + Date.now(), date: today(), ex: 'squat', sets: [], rpe: 0, note: '', dur: 0 };
+  if (t === 'records') return { d: today(), sport: '力量训练', dur: 60, rpe: 7, vol: 0, au: 0, note: '' };
+  if (t === 'body') return { date: today(), weight: 70, fat: 20 };
+  if (t === 'checkins') return { id: 'ck-' + Date.now(), memberId: 'm1', date: today(), minutes: 60, zone: '力量训练区', hr: 110 };
+  return { id: 'new-' + Date.now() };
+}
+function delRow(row) {
+  if (!confirm('确定删除这一行？（' + row.id + '）')) return;
+  post('/api/admin/delete', { table: dstate.table, id: row.id }).then(function (j) {
+    if (j.ok) { toast('已删除'); loadRows(); loadTabs(); loadDash(); }
+  });
+}
+$('btn-add').onclick = function () { openEditor(null); };
+function exportTable(t) {
+  fetch('/api/export?table=' + encodeURIComponent(t), { credentials: 'same-origin' })
+    .then(function (r) { return r.text(); })
+    .then(function (txt) {
+      var body = txt.replace(/^\ufeff/, '').trim();
+      if (!body || body === '（空表）') { toast('暂无数据可导出'); return; }
+      var n = Math.max(0, body.split('\n').length - 1);
+      var blob = new Blob([txt], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'fittwin-' + t + '-' + today() + '.csv';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      toast('已导出 ' + n + ' 行 CSV');
+    })
+    .catch(function () { toast('导出失败，请检查网络或登录状态'); });
+}
+$('btn-export').onclick = function () { exportTable(dstate.table); };
+
+/* ================= 网站内容（肌肉图谱） ================= */
+var MCFG = null;         /* 当前编辑对象 */
+var MCLOUD = false;      /* 是否已有云端版本 */
+var LEVELS = ['充沛', '良好', '轻度疲劳', '需要恢复'];
+var LEVEL_COLOR = { '充沛': '#7CFF3D', '良好': '#00E5FF', '轻度疲劳': '#FF6B3D', '需要恢复': '#FF6B6B' };
+
+function loadContent() {
+  api('/api/content/get?name=muscles').then(function (j) {
+    MCLOUD = !!(j && j.exists && j.data && Array.isArray(j.data.muscles) && j.data.muscles.length);
+    MCFG = MCLOUD ? j.data : JSON.parse(JSON.stringify(window.FT_MUSCLE_CONFIG || { muscles: [], camera: {} }));
+    var tag = $('src-tag');
+    tag.textContent = MCLOUD ? '云端版本（已生效）' : '本地默认（尚未自定义）';
+    tag.className = 'srcTag ' + (MCLOUD ? 'cloud' : 'local');
+    $('src-ts').textContent = MCLOUD && j.ts ? '保存于 ' + new Date(j.ts).toLocaleString('zh-CN') : '';
+    renderMList();
+  }).catch(function () {
+    MCLOUD = false;
+    MCFG = JSON.parse(JSON.stringify(window.FT_MUSCLE_CONFIG || { muscles: [] }));
+    renderMList();
+  });
+}
+
+function renderMList() {
+  var ms = MCFG.muscles || [];
+  $('mlist').innerHTML = ms.map(function (m, i) {
+    var st = m.status || {};
+    return '<div class="mitem" data-i="' + i + '"><b>' + m.name + '</b><span class="en">' + (m.en || '') + '</span>' +
+      '<div class="st">' + st.level + ' <i style="--f:' + (st.fatigue || 0) + '%;--fc:' + (LEVEL_COLOR[st.level] || '#00E5FF') + '"></i> ' + (st.fatigue || 0) + '</div>' +
+      '<div class="exn">' + ((m.plan && m.plan.exercises) || []).length + ' 个训练动作</div></div>';
+  }).join('') + '<div class="mitem" id="m-add" style="display:flex;align-items:center;justify-content:center;color:var(--dim)">＋ 新增肌肉</div>';
+
+  [].forEach.call($('mlist').querySelectorAll('.mitem[data-i]'), function (el) {
+    el.onclick = function () { openMuscleEditor(+el.getAttribute('data-i')); };
+  });
+  $('m-add').onclick = function () {
+    MCFG.muscles.push({
+      id: 'new' + Date.now(), name: '新肌肉', en: 'New Muscle',
+      region: [[0.10, 1.00, 0.08, 0.08]],
+      status: { level: '良好', fatigue: 30, note: '' },
+      plan: { exercises: [] }
+    });
+    openMuscleEditor(MCFG.muscles.length - 1);
+  };
+}
+
+function openMuscleEditor(i) {
+  var m = MCFG.muscles[i];
+  var st = m.status || {};
+  var exs = (m.plan && m.plan.exercises) || [];
+  var html = '<h2>编辑肌肉 <span>' + m.id + '</span></h2>' +
+    '<div class="frow"><label>中文名</label><input id="mc-name" value="' + esc(m.name) + '"></div>' +
+    '<div class="frow"><label>英文名</label><input id="mc-en" value="' + esc(m.en || '') + '"></div>' +
+    '<div class="frow"><label>状态</label><select id="mc-level">' +
+    LEVELS.map(function (l) { return '<option' + (l === st.level ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></div>' +
+    '<div class="frow"><label>疲劳度</label><input id="mc-fatigue" type="range" min="0" max="100" value="' + (st.fatigue || 0) + '">' +
+    '<span class="fatigueVal" id="mc-fatv">' + (st.fatigue || 0) + '</span></div>' +
+    '<div class="frow"><label>状态说明</label><textarea id="mc-note">' + esc(st.note || '') + '</textarea></div>' +
+    '<div class="frow"><label>区域球</label><textarea id="mc-region" spellcheck="false" title="物体空间 [x,y,z,半径]，x 自动左右镜像">' +
+    JSON.stringify(m.region || []) + '</textarea></div>' +
+    '<div class="exhead"><b>训练计划 · ' + exs.length + ' 个动作</b><button class="btn" id="mc-addex">＋ 添加动作</button></div>' +
+    '<div id="mc-exs">' + exs.map(function (e, k) { return exRowHtml(e, k); }).join('') + '</div>' +
+    '<div class="mfoot"><button class="btn danger" id="mc-del">删除此肌肉</button>' +
+    '<span style="flex:1"></span><button class="btn" id="mc-cancel">取消</button>' +
+    '<button class="btn primary" id="mc-save">保存到云端</button></div>';
+  $('mcard').innerHTML = html;
+  $('modal').className = 'on';
+
+  $('mc-fatigue').oninput = function () { $('mc-fatv').textContent = this.value; };
+  $('mc-addex').onclick = function () {
+    $('mc-exs').insertAdjacentHTML('beforeend', exRowHtml({ name: '', sets: '', weight: '', rest: '', tips: '', libId: '' }, $('mc-exs').children.length));
+    bindExRows();
+  };
+  function bindExRows() {
+    [].forEach.call($('mc-exs').querySelectorAll('.exrow button'), function (b) {
+      b.onclick = function () { b.parentNode.remove(); };
+    });
+  }
+  bindExRows();
+
+  $('mc-cancel').onclick = function () { $('modal').className = ''; loadContent(); };
+  $('mc-del').onclick = function () {
+    if (!confirm('确定删除「' + m.name + '」？')) return;
+    MCFG.muscles.splice(i, 1);
+    saveContent();
+    $('modal').className = '';
+  };
+  $('mc-save').onclick = function () {
+    m.name = $('mc-name').value.trim() || m.name;
+    m.en = $('mc-en').value.trim();
+    m.region = parseJsonSafe($('mc-region').value, m.region);
+    m.status = { level: $('mc-level').value, fatigue: +$('mc-fatigue').value || 0, note: $('mc-note').value.trim() };
+    var arr = [];
+    [].forEach.call($('mc-exs').querySelectorAll('.exrow'), function (row) {
+      /* 行内作用域查询（行与行之间不能用重复 id） */
+      var g = function (cls) { var el = row.querySelector('.' + cls); return el ? el.value.trim() : ''; };
+      var name = g('x-name');
+      if (!name) return;
+      arr.push({ name: name, sets: g('x-sets'), weight: g('x-weight'), rest: g('x-rest'), tips: g('x-tips'), libId: g('x-lib') });
+    });
+    m.plan = { exercises: arr };
+    saveContent();
+    $('modal').className = '';
+  };
+
+  function exRowHtml(e, k) {
+    /* 用 class 而非 id：同一弹窗内会有多个动作行，id 会重复 */
+    return '<div class="exrow" data-k="' + k + '">' +
+      '<div class="frow"><label>动作名</label><input class="x-name" value="' + esc(e.name || '') + '"></div>' +
+      '<div class="frow"><label>组数次数</label><input class="x-sets" value="' + esc(e.sets || '') + '" placeholder="4 组 × 8 次"></div>' +
+      '<div class="frow"><label>建议负荷</label><input class="x-weight" value="' + esc(e.weight || '') + '" placeholder="60–70 kg"></div>' +
+      '<div class="frow"><label>组间休息</label><input class="x-rest" value="' + esc(e.rest || '') + '"></div>' +
+      '<div class="frow"><label>技术要点</label><textarea class="x-tips">' + esc(e.tips || '') + '</textarea></div>' +
+      '<div class="frow"><label>3D 示范</label><select class="x-lib"><option value="">（不跳转）</option>' +
+      EX_IDS.map(function (x) { return '<option value="' + x + '"' + (x === e.libId ? ' selected' : '') + '>' + EX_ZH[x] + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div style="text-align:right"><button class="btn danger">删除此动作</button></div></div>';
+  }
+}
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function parseJsonSafe(s, fb) { try { var v = JSON.parse(s); return v; } catch (e) { return fb; } }
+
+function saveContent() {
+  post('/api/content/set', { key: 'muscles', data: MCFG }).then(function (j) {
+    if (j.ok) { toast('已保存到云端，肌肉图谱页立即生效'); loadContent(); loadDash(); }
+    else toast('保存失败：' + (j.error || '')); 
+  });
+}
+$('btn-reset').onclick = function () {
+  if (!confirm('恢复为本地默认配置？云端自定义将清除。')) return;
+  post('/api/content/reset', { key: 'muscles' }).then(function (j) {
+    if (j.ok) { toast('已恢复默认'); loadContent(); loadDash(); }
+  });
+};
+
+/* ================= 动作库（浏览查阅） ================= */
+var EX_PART_ZH = {
+  'chest': '胸部', 'back': '背部', 'upper arms': '手臂', 'upper legs': '腿部',
+  'waist': '腰腹', 'shoulders': '肩部', 'lower legs': '小腿', 'lower arms': '前臂',
+  'cardio': '有氧', 'neck': '颈部'
+};
+var EX_PART_ORDER = ['chest', 'back', 'upper legs', 'upper arms', 'waist', 'shoulders', 'lower arms', 'lower legs', 'cardio', 'neck'];
+var EX_EQUIP_ZH = {
+  'body weight': '自重', 'barbell': '杠铃', 'olympic barbell': '杠铃', 'trap bar': '杠铃',
+  'dumbbell': '哑铃', 'cable': '绳索', 'kettlebell': '壶铃', 'band': '弹力带',
+  'resistance band': '弹力带', 'leverage machine': '器械', 'smith machine': '器械',
+  'assisted': '器械', 'sled machine': '器械', 'medicine ball': '药球', 'stability ball': '瑜伽球',
+  'bosu ball': '瑜伽球', 'ez barbell': '曲杆', 'rope': '绳索', 'weighted': '负重',
+  'roller': '泡沫轴', 'wheel roller': '健腹轮', 'tire': '轮胎', 'hammer': '锤',
+  'upper body ergometer': '有氧器械', 'stationary bike': '动感单车',
+  'elliptical machine': '椭圆机', 'stepmill machine': '踏步机', 'skierg machine': '滑雪机'
+};
+var EX_EQUIP_FILTER = ['全部', '自重', '杠铃', '哑铃', '绳索', '壶铃', '弹力带', '器械', '其他'];
+var EX_TARGET_ZH = {
+  'abs': '腹肌', 'quads': '股四头肌', 'lats': '背阔肌', 'calves': '小腿',
+  'pectorals': '胸大肌', 'glutes': '臀大肌', 'hamstrings': '腘绳肌',
+  'adductors': '内收肌', 'triceps': '肱三头肌', 'cardiovascular system': '心肺',
+  'spine': '脊柱', 'upper back': '上背', 'biceps': '肱二头肌', 'delts': '三角肌',
+  'forearms': '前臂', 'traps': '斜方肌', 'serratus anterior': '前锯肌',
+  'abductors': '外展肌', 'levator scapulae': '肩胛提肌'
+};
+var EX_BASE = 'static/exercises/';
+var EXDB = null, EXLOADED = false;
+var EXVID = {};             /* 动作ID → { url, ts } 外部导入视频 */
+var exState = { part: '全部', equip: '全部', onlyVid: false, shown: 48 };
+var EX_PAGE = 48;
+
+function exEmbed(url) {
+  if (!url) return '';
+  var u = url.trim(), m;
+  if ((m = u.match(/bilibili\.com\/video\/(BV[\w]+)/i))) {
+    return '<iframe src="https://player.bilibili.com/player.html?bvid=' + m[1] + '&autoplay=0&danmaku=0" ' +
+      'scrolling="no" frameborder="0" allowfullscreen="true"></iframe>';
+  }
+  if ((m = u.match(/youtube\.com\/watch\?v=([\w-]+)/i)) || (m = u.match(/youtu\.be\/([\w-]+)/i))) {
+    return '<iframe src="https://www.youtube.com/embed/' + m[1] + '" frameborder="0" allowfullscreen="true"></iframe>';
+  }
+  if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(u)) {
+    return '<video src="' + esc(u) + '" controls preload="metadata"></video>';
+  }
+  return '<iframe src="' + esc(u) + '" frameborder="0" allowfullscreen="true"></iframe>';
+}
+
+function exEquipZh(x) { return EX_EQUIP_ZH[x] || '其他'; }
+function exEquipOf(x) {
+  var z = exEquipZh(x.equip);
+  return EX_EQUIP_FILTER.indexOf(z) >= 0 ? z : '其他';
+}
+function exMatch(x) {
+  if (exState.part !== '全部' && x.part !== exState.part) return false;
+  if (exState.equip !== '全部' && exEquipOf(x) !== exState.equip) return false;
+  if (exState.onlyVid && !EXVID[x.id]) return false;
+  var q = ($('exq').value || '').trim().toLowerCase();
+  if (!q) return true;
+  var hay = [(x.zh || ''), x.name, x.part, EX_PART_ZH[x.part] || '', x.equip,
+    exEquipZh(x.equip), x.target, EX_TARGET_ZH[x.target] || '', x.muscles || ''].join(' ').toLowerCase();
+  return hay.indexOf(q) >= 0;
+}
+function exFiltered() {
+  return EXDB ? EXDB.filter(exMatch) : [];
+}
+function loadExlib() {
+  if (EXLOADED) { renderExGrid(); return; }
+  EXLOADED = true;
+  api('/api/content/get?name=exvideos').then(function (j) {
+    EXVID = (j && j.exists && j.data) || {};
+    renderVidChip();
+    renderExGrid();
+  }).catch(function () { EXVID = {}; renderVidChip(); });
+  fetch(EX_BASE + 'exercises-slim.json').then(function (r) { return r.json(); }).then(function (j) {
+    EXDB = j;
+    var pc = {}, ec = {};
+    EXDB.forEach(function (x) {
+      pc[x.part] = (pc[x.part] || 0) + 1;
+      var e = exEquipOf(x); ec[e] = (ec[e] || 0) + 1;
+    });
+    renderChips('expart-chips', ['全部'].concat(EX_PART_ORDER.filter(function (p) { return pc[p]; })),
+      function (p) { return p === '全部' ? '全部' : (EX_PART_ZH[p] || p); },
+      function (p) { return p === '全部' ? EXDB.length : (pc[p] || 0); },
+      function (p) { exState.part = p; exState.shown = EX_PAGE; syncChips(); renderExGrid(); });
+    renderChips('exequip-chips', EX_EQUIP_FILTER,
+      function (e) { return e; },
+      function (e) { return e === '全部' ? EXDB.length : (ec[e] || 0); },
+      function (e) { exState.equip = e; exState.shown = EX_PAGE; syncChips(); renderExGrid(); });
+    syncChips();
+    renderExGrid();
+  }).catch(function () {
+    $('exgrid').innerHTML = '<div class="empty">动作库数据加载失败，请刷新重试</div>';
+  });
+}
+function renderChips(boxId, keys, labelFn, cntFn, onpick) {
+  var box = $(boxId);
+  box.querySelectorAll('button').forEach(function (b) { b.remove(); });
+  keys.forEach(function (k) {
+    var b = document.createElement('button');
+    b.setAttribute('data-k', k);
+    b.innerHTML = labelFn(k) + '<i>' + cntFn(k) + '</i>';
+    b.onclick = function () { onpick(k); };
+    box.appendChild(b);
+  });
+}
+function syncChips() {
+  var mark = function (boxId, cur) {
+    [].forEach.call($(boxId).querySelectorAll('button'), function (b) {
+      b.className = b.getAttribute('data-k') === cur ? 'on' : '';
+    });
+  };
+  mark('expart-chips', exState.part);
+  mark('exequip-chips', exState.equip);
+}
+function renderVidChip() {
+  var box = $('expart-chips');
+  var old = document.getElementById('vidchip');
+  if (old) old.remove();
+  var b = document.createElement('button');
+  b.id = 'vidchip';
+  var n = Object.keys(EXVID).length;
+  b.innerHTML = '🎬 已导入视频 <i>' + n + '</i>';
+  b.className = exState.onlyVid ? 'on' : '';
+  b.onclick = function () { exState.onlyVid = !exState.onlyVid; exState.shown = EX_PAGE; renderVidChip(); renderExGrid(); };
+  box.appendChild(b);
+}
+function renderExGrid() {
+  var rows = exFiltered();
+  $('excnt').textContent = '共 ' + rows.length + ' 个动作';
+  var show = rows.slice(0, exState.shown);
+  $('exgrid').innerHTML = show.map(function (x, i) {
+    return '<div class="excard" data-i="' + i + '">' +
+      '<img loading="lazy" src="' + EX_BASE + x.img + '" alt="">' +
+      (EXVID[x.id] ? '<em class="vbadge">🎬</em>' : '') +
+      '<div class="t"><b>' + esc(x.zh || x.name) + '</b>' +
+      '<span>' + (EX_PART_ZH[x.part] || x.part) + ' · ' + exEquipZh(x.equip) + '</span></div></div>';
+  }).join('') || '<div class="empty">没有匹配的动作</div>';
+  [].forEach.call($('exgrid').querySelectorAll('.excard'), function (c) {
+    c.onclick = function () { openExDetail(show[+c.getAttribute('data-i')]); };
+  });
+  $('exmore').style.display = rows.length > exState.shown ? 'block' : 'none';
+}
+$('exq').addEventListener('input', function () { exState.shown = EX_PAGE; renderExGrid(); });
+$('exmore').onclick = function () { exState.shown += EX_PAGE; renderExGrid(); };
+
+function openExDetail(x) {
+  var steps = (x.desc || '—').split(/(?<=[。.])\s*/).filter(Boolean).map(function (s) { return '· ' + s; }).join('<br>');
+  var v = EXVID[x.id];
+  var html = '<h2>' + esc(x.zh || x.name) + '<span>' + esc(x.name) + '</span></h2>' +
+    '<div style="display:flex;gap:16px;flex-wrap:wrap">' +
+    '<div style="flex:none;width:200px"><img src="' + EX_BASE + x.gif + '" alt="" ' +
+    'style="width:100%;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)"></div>' +
+    '<div style="flex:1;min-width:220px">' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
+    '<span class="kv">' + (EX_PART_ZH[x.part] || x.part) + '</span>' +
+    '<span class="kv">' + exEquipZh(x.equip) + '</span>' +
+    '<span class="kv">' + (EX_TARGET_ZH[x.target] || x.target) + '</span></div>' +
+    '<div class="kvrow" style="margin-bottom:10px">' +
+    ((x.secondary || []).map(function (m) { return '<span class="kv">' + (EX_TARGET_ZH[m] || m) + '</span>'; }).join('') || '') +
+    '</div>' +
+    '<p style="font-size:12.5px;line-height:1.9;color:var(--txt)">' + steps + '</p>' +
+    '</div></div>' +
+    /* ---- 外部视频导入区（仅后台） ---- */
+    '<div class="exhead" style="margin-top:16px"><b>🎬 外部视频</b>' +
+    (v ? '<span class="cnt">已导入 · ' + new Date(v.ts).toLocaleString('zh-CN') + '</span>' : '<span class="cnt">未导入</span>') +
+    '</div>' +
+    (v ? '<div class="vembed" style="margin-bottom:10px">' + exEmbed(v.url) + '</div>' : '') +
+    '<div class="frow"><label>视频链接</label><input id="exv-url" placeholder="B站视频页 / YouTube / .mp4 直链…" value="' + esc(v ? v.url : '') + '"></div>' +
+    '<div class="mfoot"><button class="btn danger" id="exv-del"' + (v ? '' : ' style="display:none"') + '>删除视频</button>' +
+    '<span style="flex:1"></span><button class="btn" id="exd-close">关闭</button>' +
+    '<button class="btn primary" id="exv-save">保存视频</button></div>';
+  $('mcard').innerHTML = html;
+  $('modal').className = 'on';
+  $('exd-close').onclick = function () { $('modal').className = ''; };
+  $('modal').onclick = function (e) { if (e.target === $('modal')) $('modal').className = ''; };
+  $('exv-save').onclick = function () {
+    var url = $('exv-url').value.trim();
+    if (!url) { toast('请先粘贴视频链接'); return; }
+    EXVID[x.id] = { url: url, ts: Date.now() };
+    saveExVideos(x);
+  };
+  $('exv-del').onclick = function () {
+    delete EXVID[x.id];
+    saveExVideos(x);
+  };
+}
+function saveExVideos(x) {
+  post('/api/content/set', { key: 'exvideos', data: EXVID }).then(function (j) {
+    if (j.ok) {
+      toast('视频已保存，前台动作详情立即生效');
+      renderVidChip(); renderExGrid();
+      openExDetail(x);
+    } else toast('保存失败：' + (j.error || ''));
+  });
+}
+
+/* ================= 设置 ================= */
+$('btn-pw').onclick = function () {
+  post('/api/admin/password', { oldPassword: $('pw-old').value, nextPassword: $('pw-new').value })
+    .then(function (j) {
+      if (j.ok) { toast('密码已修改'); $('pw-old').value = ''; $('pw-new').value = ''; }
+      else toast('修改失败：' + (j.error || '未知错误'));
+    });
+};
+$('exportlist').innerHTML = Object.keys(TABLES).map(function (t) {
+  return '<button class="btn" data-x="' + t + '">导出 ' + TABLES[t].zh + '</button>';
+}).join('');
+[].forEach.call($('exportlist').children, function (b) {
+  b.onclick = function () { exportTable(b.getAttribute('data-x')); };
+});
+$('btn-logout').onclick = function () {
+  fetch('/api/logout', { method: 'POST' }).then(function () { location.reload(); });
+};
+
+/* ================= 启动 ================= */
+loadTabs();
+loadDash();
+</script>
+</body>
+</html>

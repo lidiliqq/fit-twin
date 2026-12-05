@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的训练台 · 个人健身管理</title>
+<script>
+  window.onerror = function (msg, src, line, col) {
+    document.title = 'FTERR|' + String(msg).slice(0, 160) + '|' + String(src || '').split('/').pop() + ':' + line;
+  };
+  window.addEventListener('unhandledrejection', function (e) {
+    document.title = 'FTREJ|' + String(e.reason || '').slice(0, 160);
+  });
+</script>
+<link rel="icon" type="image/svg+xml" href="static/favicon.svg">
+<link rel="stylesheet" href="static/css/shell.css">
+<link rel="stylesheet" href="static/css/style.css" id="css-style.css" media="not all">
+<link rel="stylesheet" href="static/css/analysis.css" id="css-analysis.css" media="not all">
+<link rel="stylesheet" href="static/css/coach.css" id="css-coach.css" media="not all">
+<link rel="stylesheet" href="static/css/mobile.css" id="css-mobile.css" media="not all">
+<link rel="stylesheet" href="static/css/library.css" id="css-library.css" media="not all">
+<link rel="stylesheet" href="static/css/plan.css" id="css-plan.css" media="not all">
+<link rel="stylesheet" href="static/css/v2.css" id="css-v2.css" media="not all">
+<link rel="stylesheet" href="static/css/personal.css" id="css-personal.css" media="not all">
+<link rel="stylesheet" href="static/css/dashboard.css" id="css-dashboard.css" media="not all">
+<link rel="stylesheet" href="static/css/musclemap.css" id="css-musclemap.css" media="not all">
+<link rel="stylesheet" href="static/css/exercises.css" id="css-exercises.css" media="not all">
+<script src="static/vendor/three/three.min.js"></script>
+<script src="static/vendor/three/loaders/GLTFLoader.js"></script>
+<script src="static/vendor/three/shaders/CopyShader.js"></script>
+<script src="static/vendor/three/shaders/LuminosityHighPassShader.js"></script>
+<script src="static/vendor/three/shaders/FXAAShader.js"></script>
+<script src="static/vendor/three/postprocessing/Pass.js"></script>
+<script src="static/vendor/three/postprocessing/MaskPass.js"></script>
+<script src="static/vendor/three/postprocessing/EffectComposer.js"></script>
+<script src="static/vendor/three/postprocessing/ShaderPass.js"></script>
+<script src="static/vendor/three/postprocessing/RenderPass.js"></script>
+<script src="static/vendor/three/postprocessing/UnrealBloomPass.js"></script>
+<script src="static/vendor/three/math/SimplexNoise.js"></script>
+<script src="static/vendor/three/shaders/SSAOShader.js"></script>
+<script src="static/vendor/three/postprocessing/SSAOPass.js"></script>
+<script src="static/vendor/three/geometries/RoundedBoxGeometry.js"></script>
+<script src="static/vendor/echarts.min.js"></script>
+<script src="static/vendor/workbuddy-cloud-sdk.global.js"></script>
+<script>window.FT_CLOUD_CONFIG = { endpoint: 'https://fit-twin-3d.app.workbuddy.host', publishableKey: 'wbpk_NmyUHCU5aS3kj3ARZZqYCP_s1m5AdyoCmdMPLHyIdRXWWZL2i0PQzJP' };</script>
+<script src="static/config/muscles.js"></script>
+</head>
+<body>
+<div id="sh-shell">
+  <div id="sh-side">
+    <div class="logo">
+      <div class="mark">FT</div>
+      <div class="txt"><b>我的训练台</b><span>MY TRAINING DESK</span></div>
+      <button id="sh-btn-fold" title="折叠菜单">‹</button>
+    </div>
+
+    <div id="sh-menu">
+      <div class="grp"><label>首页</label>
+        <a href="#dashboard" data-page="dashboard" data-s="总览"><i>HD</i><span>总览</span></a>
+      </div>
+      <div class="grp"><label>每天</label>
+        <a href="#home" data-page="home" data-s="今日"><i>TD</i><span>今日训练</span></a>
+        <a href="#library" data-page="library" data-s="手册"><i>EX</i><span>动作手册</span></a>
+        <a href="#muscle" data-page="muscle" data-s="图谱"><i>MG</i><span>肌肉图谱</span></a>
+      </div>
+      <div class="grp"><label>记录与复盘</label>
+        <a href="#log" data-page="log" data-s="记录"><i>LG</i><span>训练记录</span></a>
+        <a href="#progress" data-page="progress" data-s="进度"><i>PR</i><span>力量进度</span></a>
+        <a href="#body" data-page="body" data-s="身体"><i>BD</i><span>身体数据</span></a>
+      </div>
+      <div class="grp"><label>助手</label>
+        <a href="#ai" data-page="ai" data-s="AI"><i>AI</i><span>AI 教练</span></a>
+        <a href="#stage" data-page="stage" data-s="3D"><i>3D</i><span>3D 训练室</span></a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="stat"><em id="sh-fpage">—</em><span>当前模块</span></div>
+      <p><a href="/static/admin.html" target="_blank" style="color:#00E5FF;text-decoration:none">数据管理 →</a></p>
+      <p>个人训练数据 · SQLite 云端为准 · 本机离线缓存</p>
+      <p><button id="sh-btn-logout" style="display:none;background:none;border:none;color:#7D93AB;font-size:11px;cursor:pointer;padding:0">退出登录</button></p>
+    </div>
+  </div>
+
+  <div id="sh-main">
+    <div id="sh-bar">
+      <div class="crumb"><b id="sh-btitle">今日训练</b><span id="sh-bsub">今天练什么 · 逐组打勾 · 结束保存</span></div>
+      <div class="acts">
+        <button id="sh-btn-reload" title="重新加载当前模块">刷新</button>
+        <button id="sh-btn-full" title="全屏显示">全屏</button>
+      </div>
+    </div>
+    <div id="sh-view"></div>
+    <div id="sh-loading">载入中…</div>
+  </div>
+</div>
+
+<template id="tpl-dashboard">
+<div class="dash">
+  <!-- 顶部问候 + 数据源状态 -->
+  <header class="dash-hero">
+    <div class="dash-greet">
+      <div class="dash-date" id="d-date">—</div>
+      <h1 id="d-hello">你好</h1>
+      <p id="d-sub">今天也要好好练一场。</p>
+    </div>
+    <div class="dash-hero-right">
+      <div class="dash-ds" id="d-ds">数据源 · 同步中…</div>
+      <div class="dash-kpis">
+        <div class="kpi key"><label>本周训练</label><b id="d-week-sessions">0</b><i>次</i></div>
+        <div class="kpi"><label>本周容量</label><b id="d-week-vol">0</b><i id="d-week-vol-unit">kg</i></div>
+        <div class="kpi ok"><label>连续打卡</label><b id="d-streak">0</b><i>天</i></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体网格 -->
+  <div class="dash-main">
+    <!-- 左列：今日训练（视觉重心） -->
+    <section class="dash-card dash-today-card">
+      <h3>今日训练 <em id="d-today-em">—</em></h3>
+      <div id="d-today"></div>
+    </section>
+
+    <!-- 右列：身体恢复仪表盘 -->
+    <section class="dash-card dash-recovery-card">
+      <h3>身体恢复 <em id="d-body-em">—</em></h3>
+      <div class="dash-body">
+        <div class="dash-ring-wrap">
+          <svg class="dash-ring" viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+            <circle class="ring-fg" id="d-ring" cx="70" cy="70" r="60"></circle>
+          </svg>
+          <div class="dash-ring-txt"><b id="d-recovery-big">—</b><span>恢复指数</span></div>
+        </div>
+        <div class="dash-metrics" id="d-metrics"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 快捷入口 -->
+  <section class="dash-card dash-entries-card">
+    <h3>快捷入口 <em>quick access</em></h3>
+    <div class="dash-entries" id="d-entries"></div>
+  </section>
+
+  <!-- 底部：本周小结 + 最近训练（弱化） -->
+  <div class="dash-bottom">
+    <section class="dash-card dash-weekly">
+      <h3>本周小结 <em>后端自动统计</em></h3>
+      <div id="d-weekly"></div>
+    </section>
+    <section class="dash-card dash-recent-card">
+      <h3>最近训练 <em>近 4 次</em></h3>
+      <div class="mini-list" id="d-recent"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+</template>
+
+<template id="tpl-home">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>我的训练台</b><span id="h-date">—</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>今日完成</label><b id="h-pct">0</b><i>%</i></div>
+      <div class="kpi"><label>本周训练</label><b id="h-week">0</b><i>次</i></div>
+      <div class="kpi ok"><label>本周容量</label><b id="h-vol">0</b><i id="h-vol-unit">kg</i></div>
+      <div class="kpi hot"><label>连续打卡</label><b id="h-streak">0</b><i>天</i></div>
+    </div>
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>训练模板 <em>routines</em></h3>
+      <div id="h-routines"></div>
+    </section>
+    <section class="panel">
+      <h3>加一个动作 <em>动作库 12 个</em></h3>
+      <div id="h-addlist" class="addlist"></div>
+      <p class="hint">点动作名加入今天；练之前点「看 3D 示范」，标准动作不用再上网找。</p>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4>今天练这些 <em id="h-progress">—</em></h4>
+      <div id="h-items" class="ex-list"></div>
+      <div id="h-finish-panel" style="display:none;margin-top:12px"></div>
+      <div class="btnrow" style="margin-top:12px"><button id="h-finish" class="primary" style="display:none">结束训练</button></div>
+    </section>
+    <div class="grid g2">
+      <section class="card"><h4>最近训练 <em>近 4 次</em></h4><div id="h-recent" class="mini-list"></div></section>
+      <section class="card"><h4>今日提示 <em>自动生成</em></h4><div id="h-tips" class="mini-list"></div></section>
+    </div>
+    <section class="card"><h4>本周小结 <em>后端自动统计</em></h4><div id="h-weekly" class="mini-list"><span style="font-size:11px;color:#7D93AB">统计中…</span></div></section>
+  </main>
+  <div class="toast" id="toast"></div>
+</div>
+</template>
+
+<template id="tpl-log">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>我的训练台</b><span>训练记录 · 每一组都算数</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>累计训练</label><b id="l-total">0</b><i>天</i></div>
+      <div class="kpi"><label>累计容量</label><b id="l-vol">0</b><i id="l-vol-unit">kg</i></div>
+      <div class="kpi ok"><label>近 30 天</label><b id="l-30">0</b><i>次</i></div>
+      <div class="kpi hot"><label>已有 PR</label><b id="l-pr">0</b><i>项</i></div>
+    </div>
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>补录 / 修改 <em>manual</em></h3>
+      <div class="fld"><label>日期</label><input type="date" id="l-date"></div>
+      <div class="fld"><label>动作</label><select id="l-ex"></select></div>
+      <div class="rowflex" style="gap:8px;align-items:flex-end">
+        <div class="fld" style="flex:1;min-width:0;margin-bottom:0"><label>组数</label><input type="number" id="l-sets" min="1" value="3"></div>
+        <div class="fld" style="flex:1;min-width:0;margin-bottom:0"><label>次数</label><input type="number" id="l-reps" min="1" value="5"></div>
+        <div class="fld" style="flex:1;min-width:0;margin-bottom:0"><label>重量 kg</label><input type="number" step="2.5" id="l-w" placeholder="100"></div>
+      </div>
+      <div class="fld" style="margin-top:10px"><label>RPE <em>主观强度 1-10</em></label><input type="number" id="l-rpe" min="1" max="10" value="7"></div>
+      <div class="fld"><label>备注</label><input id="l-note" placeholder="可留空"></div>
+      <div class="btnrow">
+        <button id="l-save" class="primary">保存记录</button>
+        <button id="l-cancel" class="ghost" style="display:none">取消</button>
+      </div>
+      <p class="hint">补录按「组数 × 次数 × 重量」生成等重组；要逐组不同，保存后点记录上的「改」。</p>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4>训练历史 <em>按天倒序</em></h4>
+      <div class="chips" id="l-chips" style="margin-bottom:12px"></div>
+      <div id="l-list"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+</div>
+</template>
+
+<template id="tpl-progress">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>我的训练台</b><span>力量进度 · 看得到的进步</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>本周容量</label><b id="p-vol">0</b><i id="p-vol-unit">kg</i></div>
+      <div class="kpi ok"><label>本周训练</label><b id="p-n">0</b><i>次</i></div>
+      <div class="kpi"><label>PR 项数</label><b id="p-pr">0</b><i>项</i></div>
+      <div class="kpi hot"><label>总容量</label><b id="p-total">0</b><i>t</i></div>
+    </div>
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>选择动作 <em>按部位</em></h3>
+      <div class="chips" id="p-parts" style="margin-bottom:10px"></div>
+      <div id="p-exlist" class="addlist"></div>
+    </section>
+    <section class="panel">
+      <h3>PR 榜 <em>e1RM 估算</em></h3>
+      <div id="p-prlist" class="pr-list"></div>
+      <p class="hint">e1RM = 重量 × (1 + 次数/30)，用于换算「如果做 1 次大概能举多少」，看趋势比单次重量更稳。</p>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4><span id="p-title">动作曲线</span> <em id="p-sub">e1RM 与最大重量</em></h4>
+      <div id="p-main" class="chart lg"></div>
+    </section>
+    <div class="grid g2">
+      <section class="card"><h4>周容量 <em>近 12 周</em></h4><div id="p-week" class="chart"></div></section>
+      <section class="card"><h4>部位分布 <em>近 30 天容量</em></h4><div id="p-part" class="chart"></div></section>
+    </div>
+    <section class="card">
+      <h4>动作明细 <em id="p-detail-sub"></em></h4>
+      <div id="p-detail"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+</div>
+</template>
+
+<template id="tpl-stage">
+<canvas id="scene"></canvas>
+<div class="stage-atmo"></div>
+<div class="vignette"></div>
+
+<!-- 右侧实时数据 -->
+<div id="panel-right" class="glass">
+  <div class="p-title"><span>MY TRAINING</span><span id="p-live" class="live-chip"><i></i>LIVE</span></div>
+
+  <div class="metric">
+    <div class="lab">今日完成度 TODAY</div>
+    <div class="val" id="m-occ">--<i>%</i></div>
+    <div class="bar"><span id="bar-occ" style="width:0%"></span></div>
+  </div>
+
+  <div class="metric">
+    <div class="lab">本周训练 SESSIONS</div>
+    <div class="val" id="m-members">--<i>次</i></div>
+  </div>
+
+  <div class="metric">
+    <div class="lab">本周容量 WEEKLY VOLUME</div>
+    <div class="val" id="m-volume">--<i>kg</i></div>
+  </div>
+
+  <div class="metric">
+    <div class="lab">已有 PR PERSONAL RECORDS</div>
+    <div class="val" id="m-hr">--<i>个</i></div>
+    <div class="bar"><span id="bar-hr" style="width:0%"></span></div>
+  </div>
+
+  <div class="p-title" style="margin-top:4px"><span>TODAY PLAN</span><span>今日清单</span></div>
+  <div class="dev">
+    <div class="d-row"><span class="dot g"></span>已完成动作<b id="d-run">--</b></div>
+    <div class="d-row"><span class="dot c"></span>待练动作<b id="d-idle">--</b></div>
+    <div class="d-row"><span class="dot w"></span>个人纪录<b id="d-alarm">--</b></div>
+  </div>
+
+  <div class="panel-foot mono">
+    <span>MY SPACE · 训练空间</span>
+    <span>DONE <b id="m-online">--</b></span>
+    <span id="m-clock">--:--:--</span>
+  </div>
+</div>
+
+<!-- 器械详情 -->
+<div id="detail" class="glass">
+  <div class="p-title"><span id="dt-id">EQUIPMENT</span><span id="dt-close">✕</span></div>
+  <div class="dt-name" id="dt-name">--</div>
+  <div class="dt-row"><span>状态</span><b id="dt-status">--</b></div>
+  <div class="dt-row"><span>使用状态</span><b id="dt-user">--</b></div>
+  <div class="dt-row"><span>负载 LOAD</span><b id="dt-load">--</b></div>
+  <div class="dt-row"><span>心率 HR</span><b id="dt-hr">--</b></div>
+  <div class="dt-row"><span>累计次数</span><b id="dt-reps">--</b></div>
+  <div class="dt-tip">点击场景中任意器械查看状态</div>
+</div>
+
+<!-- 视角切换 -->
+<div id="toolbar">
+  <button data-mode="tour" class="on"><i>◎</i><span>场馆巡览</span><em>AUTO</em></button>
+  <button data-mode="walk" class="primary"><i>◈</i><span>3D 视角</span><em>IMMERSIVE</em></button>
+  <button data-mode="close"><i>⌖</i><span>器械特写</span><em>FOCUS</em></button>
+  <button data-mode="reset"><i>↺</i><span>重置视角</span><em>RESET</em></button>
+</div>
+
+<!-- 底部状态栏 -->
+<div id="statusbar" class="mono">
+  <div class="s-left">
+    <span class="tag">SYSTEM</span>
+    <span id="s-msg">正在加载训练空间…</span>
+  </div>
+  <div class="s-right">
+    <span>CAM <b id="s-cam">AUTO</b></span>
+    <span>FPS <b id="s-fps">--</b></span>
+    <span>DATA <b class="ok">LOCAL</b></span>
+  </div>
+</div>
+
+<!-- 3D 空间标签 -->
+<div id="hover-tag"></div>
+<div id="tag3d"></div>
+
+<!-- 第一人称沉浸层 -->
+<div id="cinema">
+  <div class="cine-bar top">
+    <div class="cb-brand"><b>我的训练台</b><span>MY TRAINING SPACE</span></div>
+    <div class="cb-live mono"><i></i>LIVE <b id="cine-online">--</b>次/周<span id="cine-clock">--:--:--</span></div>
+  </div>
+  <div class="cine-bar bottom"></div>
+
+  <div id="cine-zonebox">
+    <em id="cine-zno">ZONE 01</em>
+    <b id="cine-zone">入口大厅</b>
+    <span id="cine-zdesc">ENTRANCE · 自动漫游中</span>
+  </div>
+
+  <div id="cine-hint"><span>拖动画面 环视</span><span>滚轮 调整视线高度</span><span>ESC 退出</span></div>
+  <button id="cine-exit">退出 3D 视角</button>
+  <div id="cine-reticle"></div>
+
+  <div id="cine-rail" class="mono">
+    <div class="rail-track"><i id="cine-progress"></i></div>
+    <div class="rail-stops">
+      <span data-at="0"><i></i><b>入口</b><em>ENTRY</em></span>
+      <span data-at="1"><i></i><b>有氧</b><em>CARDIO</em></span>
+      <span data-at="2"><i></i><b>力量</b><em>STRENGTH</em></span>
+      <span data-at="3"><i></i><b>单车</b><em>CYCLE</em></span>
+      <span data-at="4"><i></i><b>回环</b><em>RETURN</em></span>
+    </div>
+  </div>
+</div>
+
+<div id="loader"><div class="ld-ring"></div><span>正在构建 3D 数字孪生…</span></div>
+</template>
+<template id="tpl-analysis">
+<aside id="side">
+  <div class="logo">
+    <div class="logo-mark">FT</div>
+    <div class="logo-txt"><b>FIT-TWIN</b><span>ANALYTICS</span></div>
+  </div>
+  <nav>
+    <a class="nav-item on" data-view="overview"><i>◈</i><span>总览</span></a>
+    <a class="nav-item" data-view="record"><i>▤</i><span>训练记录</span></a>
+    <a class="nav-item" data-view="load"><i>◭</i><span>负荷监控</span></a>
+    <a class="nav-item" data-view="plan"><i>◱</i><span>周期化计划</span></a>
+    <a class="nav-item" data-view="sport"><i>◍</i><span>运动种类</span></a>
+    <a class="nav-item" data-view="library"><i>☰</i><span>动作库</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-stat"><span>本周容量</span><b id="sf-vol">--</b></div>
+    <div class="mini-stat"><span>ACWR</span><b id="sf-acwr">--</b></div>
+  </div>
+</aside>
+
+<main id="main">
+  <header id="head">
+    <div>
+      <h1 id="view-title">训练分析总览</h1>
+      <p id="view-sub">运动员训练数据驾驶舱 · 数据来源：手动录入 / 穿戴同步</p>
+    </div>
+    <div class="head-right">
+      <div class="who">
+        <div class="avatar">林</div>
+        <div><b>林·远</b><span>力量举 · 中级</span></div>
+      </div>
+      <div class="range mono" id="range-txt">近 28 天</div>
+    </div>
+  </header>
+
+  <!-- 总览 -->
+  <section class="view on" id="v-overview">
+    <div class="kpi-row">
+      <div class="kpi"><span>急性负荷 ACUTE（7d）</span><b id="k-acute">--</b><i>AU</i></div>
+      <div class="kpi"><span>慢性负荷 CHRONIC（28d）</span><b id="k-chronic">--</b><i>AU</i></div>
+      <div class="kpi"><span>ACWR 负荷比值</span><b id="k-acwr">--</b><i id="k-acwr-tag">—</i></div>
+      <div class="kpi"><span>本周训练容量</span><b id="k-vol">--</b><i>kg</i></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-t"><span>训练容量趋势 VOLUME TREND</span><span class="dim">近 28 天</span></div><div class="chart" id="chart-vol"></div></div>
+      <div class="card"><div class="card-t"><span>ACWR 负荷监控</span><span class="dim">安全区 0.8–1.3</span></div><div class="chart" id="chart-acwr"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="card-t"><span>肌群负荷分布</span><span class="dim">本周</span></div><div class="chart sm" id="chart-muscle"></div></div>
+      <div class="card"><div class="card-t"><span>训练类型占比</span><span class="dim">按 Category</span></div><div class="chart sm" id="chart-cat"></div></div>
+      <div class="card"><div class="card-t"><span>近期训练</span><span class="dim">最近 5 条</span></div><div class="recent" id="recent-list"></div></div>
+    </div>
+  </section>
+
+  <!-- 训练记录 -->
+  <section class="view" id="v-record">
+    <div class="grid-record">
+      <div class="card">
+        <div class="card-t"><span>新增训练记录</span><span class="dim">Session 统一外壳 + extra 扩展</span></div>
+        <div class="form">
+          <label>运动种类<span class="req">*</span></label>
+          <select id="f-sport"></select>
+
+          <label>训练日期</label>
+          <input type="date" id="f-date">
+
+          <label>时长（分钟）</label>
+          <input type="number" id="f-dur" value="60" min="1">
+
+          <label>主观强度 RPE（1–10）</label>
+          <input type="range" id="f-rpe" min="1" max="10" value="7" step="1">
+          <div class="rpe-val">RPE <b id="f-rpe-val">7</b></div>
+
+          <div id="extra-fields"></div>
+
+          <label>备注</label>
+          <input type="text" id="f-note" placeholder="例：深蹲 5×5 最后一组力竭">
+
+          <button id="f-submit">写入训练记录</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t"><span>训练日志</span><span class="dim" id="log-count">0 条</span></div>
+        <div class="table-wrap"><table id="log-table">
+          <thead><tr><th>日期</th><th>项目</th><th>时长</th><th>RPE</th><th>容量/距离</th><th>负荷 AU</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 负荷监控 -->
+  <section class="view" id="v-load">
+    <div class="grid2">
+      <div class="card tall"><div class="card-t"><span>急性 / 慢性负荷曲线</span><span class="dim">EWMA 平滑</span></div><div class="chart" id="chart-load2"></div></div>
+      <div class="card tall"><div class="card-t"><span>每周负荷堆叠</span><span class="dim">按运动种类</span></div><div class="chart" id="chart-week"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span>负荷预警</span><span class="dim">阈值规则</span></div>
+      <div id="alerts" class="alerts"></div>
+    </div>
+  </section>
+
+  <!-- 周期化 -->
+  <section class="view" id="v-plan">
+    <div class="card">
+      <div class="card-t"><span>本期周期化安排</span><span class="dim">三层周期 · 力量举模板</span></div>
+      <div id="plan-body" class="plan"></div>
+    </div>
+  </section>
+
+  <!-- 运动种类 -->
+  <section class="view" id="v-sport">
+    <div class="card">
+      <div class="card-t"><span>运动种类目录 CATEGORY</span><span class="dim">6 类 · 决定分析插件与录入形态</span></div>
+      <div id="cat-list" class="cat-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span>项目定义 SPORT</span><span class="dim">记录模板 / 指标规则 / 可视化方式</span></div>
+      <div id="sport-list" class="sport-list"></div>
+    </div>
+  </section>
+
+  <!-- 动作库 -->
+  <section class="view" id="v-library">
+    <div class="card">
+      <div class="card-t"><span>动作库 EXERCISE LIBRARY</span><span class="dim">标准化动作 · 供录入与视频分析共用</span></div>
+      <div id="lib-list" class="lib-list"></div>
+    </div>
+  </section>
+</main>
+</template>
+<template id="tpl-plan">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>周期化计划编排 · PERIODIZATION GANTT</span></div>
+    <div id="kpis">
+      <div class="kpi"><label>周期</label><b id="k-weeks">8</b><i>周</i></div>
+      <div class="kpi"><label>训练日</label><b id="k-days">32</b><i>天</i></div>
+      <div class="kpi"><label>周期总负荷</label><b id="k-au">0</b><i>AU</i></div>
+      <div class="kpi"><label>峰值周</label><b id="k-peak">0</b><i>AU</i></div>
+      <div class="kpi"><label>ACWR 峰值</label><b id="k-acwr">0.00</b><i></i></div>
+      <div class="kpi"><label>减量周</label><b id="k-deload">—</b><i></i></div>
+    </div>
+    
+  </header>
+
+  <aside id="cfg">
+    <h3>编排参数</h3>
+    <div class="fld"><label>运动员</label><select id="c-ath"></select></div>
+    <div class="fld"><label>周期模板</label><div id="c-tpl" class="seg"></div></div>
+    <div class="fld"><label>周期长度</label><div id="c-weeks" class="seg"></div></div>
+    <div class="fld"><label>起始日期</label><input type="date" id="c-start"></div>
+    <div class="fld"><label>训练日</label><div id="c-days" class="chips"></div></div>
+    <div class="fld wide"><label>周强度曲线 <em id="c-curve-tip">%1RM</em></label><div id="c-curve"></div></div>
+    <div class="btns">
+      <button id="btn-gen">重新编排</button>
+      <button id="btn-push" class="primary">下发计划</button>
+      <button id="btn-exp">导出 JSON</button>
+    </div>
+    <p class="hint">强度以 %1RM 表示；线性 / 波浪 / 块状三种模板均内置减量周。下发后写入本机计划库 <code>fittwin_plans</code>，移动端与教练后台读取同一份数据。</p>
+  </aside>
+
+  <main id="gantt">
+    <div id="g-head"><div class="g-corner">周次 / 强度</div><div class="g-days" id="g-days"></div></div>
+    <div id="g-body"></div>
+    <div id="g-load">
+      <div class="gl-lab">周负荷 AU</div>
+      <div class="gl-wrap"><svg id="gl-svg" viewBox="0 0 800 90" preserveAspectRatio="none"></svg><div id="gl-tip"></div></div>
+    </div>
+    <div id="legend">
+      <span class="lg"><i style="background:#2F6E8F"></i>低强度 ≤70%</span>
+      <span class="lg"><i style="background:#00E5FF"></i>70–80%</span>
+      <span class="lg"><i style="background:#7CFF3D"></i>80–88%</span>
+      <span class="lg"><i style="background:#FFA63D"></i>88–95%</span>
+      <span class="lg"><i style="background:#FF4D4D"></i>冲击 &gt;95%</span>
+      <span class="lg"><i class="dash"></i>今日</span>
+    </div>
+  </main>
+
+  <aside id="detail">
+    <h3>任务详情</h3>
+    <div id="d-empty">在甘特图中点选任一训练任务</div>
+    <div id="d-box" hidden>
+      <div class="d-top"><span id="d-wk">W1</span><b id="d-date">—</b><em id="d-mod">—</em></div>
+      <p id="d-act" class="d-act">—</p>
+      <div class="d-grid">
+        <div><label>时长</label><b id="d-dur">—</b></div>
+        <div><label>强度</label><b id="d-pct">—</b></div>
+        <div><label>RPE</label><b id="d-rpe">—</b></div>
+        <div><label>预计负荷</label><b id="d-au">—</b></div>
+      </div>
+      <div class="d-edit">
+        <label>调整强度</label>
+        <input type="range" id="d-range" min="40" max="105" step="1" value="80">
+        <div class="d-edit-btns"><button id="d-minus">−5%</button><button id="d-plus">+5%</button></div>
+      </div>
+      <div class="d-sum">
+        <label>本周汇总</label>
+        <div class="d-sum-row"><span>周负荷</span><b id="d-wau">—</b></div>
+        <div class="d-sum-row"><span>周 ACWR</span><b id="d-wacwr">—</b></div>
+        <div class="d-sum-row"><span>训练日</span><b id="d-wdays">—</b></div>
+        <p id="d-risk" class="d-risk"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="toast"></div>
+</template>
+<template id="tpl-ai">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>我的训练台</b><span>AI 教练 · COACHING INSIGHT</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>待处理建议</label><b id="k-new">0</b><i>条</i></div>
+      <div class="kpi hot"><label>高优先级</label><b id="k-hi">0</b><i>条</i></div>
+      <div class="kpi"><label>近 7 天负荷</label><b id="k-au">0</b><i>AU</i></div>
+      <div class="kpi ok"><label>恢复指数</label><b id="k-rec">—</b><i>/100</i></div>
+      <div class="kpi"><label>ACWR</label><b id="k-acwr">—</b><i></i></div>
+      <div class="kpi"><label>已采纳</label><b id="k-adopt">0</b><i>条</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>生成设置 <em>规则引擎</em></h3>
+      <div class="fld"><label>关注维度</label><div id="dims" class="rowflex"></div></div>
+      <div class="fld"><label>建议强度 <em id="tone-tip">标准</em></label>
+        <input type="range" id="f-tone" min="0" max="2" step="1" value="1"></div>
+      <div class="btnrow">
+        <button id="btn-gen" class="primary">重新生成建议</button>
+      </div>
+      <p class="hint">以上建议由本地规则引擎（负荷 / 恢复 / 训练结构 / 身体成分 / 周期计划）计算，不依赖外部模型，断网也能用。</p>
+    </section>
+    <section class="panel">
+      <h3>报告导出 <em>周报 / 月报</em></h3>
+      <div class="btnrow">
+        <button id="btn-week">导出周报 JSON</button>
+        <button id="btn-month">导出月报 JSON</button>
+        <button id="btn-print">打印 / 存 PDF</button>
+      </div>
+      <p class="hint">周报取近 7 天、月报取近 28 天负荷与记录；JSON 直接下载到浏览器默认下载目录。</p>
+    </section>
+    <section class="panel">
+      <h3>订阅权益 <em>AI 建议配额</em></h3>
+      <div class="kv" id="quota"></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4>教练建议 <em id="ai-tip"></em></h4>
+      <div id="ai-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section class="card">
+      <h4>AI 深度分析 <em id="llm-model"></em></h4>
+      <div class="btnrow" style="margin-bottom:10px">
+        <button id="btn-llm" class="primary">生成大模型训练分析</button>
+        <button id="btn-llm-stop" style="display:none">停止</button>
+      </div>
+      <div id="llm-out" class="llm-out" style="white-space:pre-wrap;font-size:12px;line-height:1.8;color:#C8DCEC;max-height:420px;overflow:auto;padding:12px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:8px">正在检测大模型能力…</div>
+    </section>
+
+    <div class="grid g23">
+      <section class="card">
+        <h4>周报预览 <em id="rep-range"></em></h4>
+        <div class="kv" id="rep-kv"></div>
+        <div style="max-height:196px;overflow:auto;margin-top:10px"><table id="rep-tbl"></table></div>
+      </section>
+      <section class="card">
+        <h4>负荷与恢复趋势 <em>AU / 恢复指数</em></h4>
+        <div id="c-trend" class="chart"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-mobile">
+<div id="phone">
+  <div class="statusbar">
+    <span class="mono" id="sb-time">9:41</span>
+    <span class="sb-right"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+  </div>
+
+  <header class="app-head">
+    <div>
+      <h1 id="pg-title">今日训练</h1>
+      <p id="pg-sub">11 月 15 日 · 星期日</p>
+    </div>
+    <div class="avatar-s">林</div>
+  </header>
+
+  <main id="content">
+
+    <!-- 今日 -->
+    <section class="page on" id="p-today">
+      <div class="hero">
+        <div class="hero-t"><span>今日计划</span><span class="tag">W2 强化周</span></div>
+        <div class="plan-item" data-i="0">
+          <div class="pi-l"><b>杠铃深蹲</b><span>5 组 × 5 次 · 100kg</span></div>
+          <div class="pi-c"></div>
+        </div>
+        <div class="plan-item" data-i="1">
+          <div class="pi-l"><b>卧推</b><span>5 组 × 5 次 · 70kg</span></div>
+          <div class="pi-c"></div>
+        </div>
+        <div class="plan-item" data-i="2">
+          <div class="pi-l"><b>罗马尼亚硬拉</b><span>3 组 × 8 次 · 90kg</span></div>
+          <div class="pi-c"></div>
+        </div>
+        <div class="hero-prog"><div id="plan-prog"></div></div>
+        <div class="hero-foot"><span id="plan-done">已完成 0/3</span><span class="dim">预计 70 分钟</span></div>
+      </div>
+
+      <div class="stat-2">
+        <div class="mini-card">
+          <span>本周完成</span>
+          <div class="ring" id="ring-week">
+            <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" class="rg-bg"/>
+            <circle cx="40" cy="40" r="33" class="rg-fg" id="rg-fg"/></svg>
+            <b id="ring-txt">4/5</b>
+          </div>
+        </div>
+        <div class="mini-card">
+          <span>ACWR</span>
+          <div class="big-num" id="m-acwr">1.12</div>
+          <div class="sub-tag ok" id="m-acwr-tag">安全区</div>
+        </div>
+      </div>
+
+      <div class="stat-3">
+        <div class="mini-card sm"><span>周负荷</span><b id="m-load">4,280</b><i>AU</i></div>
+        <div class="mini-card sm"><span>周容量</span><b id="m-vol">12.4</b><i>t</i></div>
+        <div class="mini-card sm"><span>合规率</span><b id="m-cmp">92</b><i>%</i></div>
+      </div>
+
+      <button class="cta" id="go-record">开始训练</button>
+    </section>
+
+    <!-- 记录 -->
+    <section class="page" id="p-record">
+      <div class="field">
+        <label>运动种类</label>
+        <div class="chips" id="chips-sport"></div>
+      </div>
+
+      <div class="field">
+        <label>训练量</label>
+        <div id="inputs"></div>
+      </div>
+
+      <div class="field">
+        <label>时长 <b id="dur-val">60</b> 分钟</label>
+        <input type="range" id="dur" min="10" max="150" value="60" step="5">
+      </div>
+
+      <div class="field">
+        <label>主观强度 RPE <b id="rpe-val">7</b></label>
+        <input type="range" id="rpe" min="1" max="10" value="7" step="1">
+        <div class="rpe-scale"><span>轻松</span><span>吃力</span><span>力竭</span></div>
+      </div>
+
+      <button class="cta" id="save-record">保存这次训练</button>
+      <p class="hint">保存后将同步至教练后台与 3D 大屏</p>
+    </section>
+
+    <!-- 反馈 -->
+    <section class="page" id="p-feedback">
+      <div class="field">
+        <label>这次训练感觉如何</label>
+        <div class="rpe-grid" id="rpe-grid"></div>
+      </div>
+
+      <div class="field">
+        <label>身体状态（可多选）</label>
+        <div class="chips wrap" id="chips-feel"></div>
+      </div>
+
+      <div class="field">
+        <label>补充说明</label>
+        <textarea id="fb-text" placeholder="例如：深蹲最后一组腰部有酸胀感…"></textarea>
+      </div>
+
+      <div class="field">
+        <label>是否提交教练审阅</label>
+        <div class="radio-row">
+          <span class="on" data-r="1">提交</span><span data-r="0">仅自己可见</span>
+        </div>
+      </div>
+
+      <button class="cta" id="save-fb">提交反馈</button>
+    </section>
+
+    <!-- 我的 -->
+    <section class="page" id="p-me">
+      <div class="card-m">
+        <div class="card-m-t"><span>近 7 天负荷</span><span class="dim" id="me-range">--</span></div>
+        <div class="bars" id="me-bars"></div>
+      </div>
+
+      <div class="stat-3">
+        <div class="mini-card sm"><span>训练次数</span><b id="me-cnt">0</b><i>次</i></div>
+        <div class="mini-card sm"><span>总容量</span><b id="me-tvol">0</b><i>kg</i></div>
+        <div class="mini-card sm"><span>平均 RPE</span><b id="me-rpe">0</b><i></i></div>
+      </div>
+
+      <div class="card-m">
+        <div class="card-m-t"><span>训练记录</span><span class="dim" id="me-rcnt">--</span></div>
+        <div class="rec-list" id="me-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <a class="tab on" data-tab="today"><i>◈</i><span>今日</span></a>
+    <a class="tab" data-tab="record"><i>＋</i><span>记录</span></a>
+    <a class="tab" data-tab="feedback"><i>✎</i><span>反馈</span></a>
+    <a class="tab" data-tab="me"><i>◍</i><span>我的</span></a>
+  </nav>
+</div>
+
+<div id="toast"></div>
+</template>
+<template id="tpl-muscle">
+<div id="mm-wrap">
+  <canvas id="mm-cv"></canvas>
+
+  <div class="mm-top">
+    <span class="mm-hint"><b>拖动</b>旋转 · <b>滚轮</b>缩放 · <b>悬停</b>查看肌肉 · <b>点击</b>看状态与计划</span>
+    <div class="mm-tools">
+      <button class="mm-tb" id="mm-front">正面</button>
+      <button class="mm-tb" id="mm-back">背面</button>
+      <button class="mm-tb" id="mm-reset">重置视角</button>
+    </div>
+  </div>
+
+  <div id="mm-tip"></div>
+
+  <aside id="mm-panel">
+    <div class="mm-p-head">
+      <b id="mm-p-name">—</b>
+      <span id="mm-p-en" class="mono"></span>
+      <button id="mm-p-close" title="关闭">✕</button>
+    </div>
+    <div class="mm-p-body">
+      <div class="mm-p-sec">
+        <h4>当前状态</h4>
+        <div class="mm-status-row"><span>状态评估</span><b id="mm-p-level" class="lv good">—</b></div>
+        <div class="mm-bar"><i id="mm-p-fat"></i></div>
+        <div class="mm-bar-label">疲劳度 <b id="mm-p-fatv" class="mono">—</b> %（估算）</div>
+        <p id="mm-p-note"></p>
+        <div id="mm-p-real"></div>
+      </div>
+      <div class="mm-p-sec">
+        <h4>训练计划</h4>
+        <div id="mm-p-exs"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+</template>
+
+<template id="tpl-library">
+<div id="app">
+
+  <!-- ========== 左：动作库 ========== -->
+  <aside id="lib">
+    <div class="lib-head">
+      <h1>动作库</h1>
+      <span class="cnt mono" id="lib-cnt">12</span>
+    </div>
+
+    <div class="search">
+      <input id="q" type="text" placeholder="搜索动作 / 肌群 / 器械">
+    </div>
+
+    <div class="chips" id="chips-part"></div>
+
+    <div class="list" id="list"></div>
+  </aside>
+
+  <!-- ========== 中：真人示范视频 ========== -->
+  <main id="stage">
+    <div id="video-pane" class="video-pane">
+      <video id="demo-video" controls playsinline preload="metadata"></video>
+      <div class="vp-bar">
+        <div class="vp-info">
+          <b id="vp-title">—</b>
+          <span id="vp-author">—</span>
+        </div>
+        <a id="vp-link" href="#" target="_blank" rel="noopener" class="vp-src">在 Pexels 查看原视频 ↗</a>
+      </div>
+      <div class="vp-hint" id="vp-hint">视频版权：Pexels（免费可商用，无需署名）· 作者信息见下方</div>
+    </div>
+
+    <div class="stage-top">
+      <div class="st-l">
+        <span class="tag" id="st-mode">下肢 · 蹲</span>
+        <b id="st-name">杠铃深蹲</b>
+      </div>
+      <div class="st-r"></div>
+    </div>
+  </main>
+
+    <!-- ========== 3D 视频工坊 ========== -->
+  </main>
+
+  <!-- ========== 右：动作详情 ========== -->
+  <aside id="detail">
+    <div class="d-head">
+      <h2 id="d-name">杠铃深蹲</h2>
+      <p id="d-sub">Barbell Back Squat</p>
+    </div>
+
+    <div class="d-tags" id="d-tags"></div>
+
+    <div class="d-sec" id="d-mine-sec">
+      <h3>我的记录 <em id="d-mine-sub">重量 · PR · 趋势</em></h3>
+      <div id="d-mine" class="d-mine"></div>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="primary" id="d-add-today">加入今日训练</button>
+      </div>
+    </div>
+
+    <div class="d-sec">
+      <h3>目标肌群</h3>
+      <div class="muscles" id="d-muscles"></div>
+    </div>
+
+    <div class="d-sec">
+      <h3>标准要点</h3>
+      <ol class="points" id="d-points"></ol>
+    </div>
+
+    <div class="d-sec">
+      <h3>常见错误</h3>
+      <ul class="faults" id="d-faults"></ul>
+    </div>
+
+    <div class="d-sec">
+      <h3>推荐处方</h3>
+      <div class="rx" id="d-rx"></div>
+    </div>
+
+    <div class="d-sec">
+      <h3>替代动作</h3>
+      <div class="alt" id="d-alt"></div>
+    </div>
+  </aside>
+
+  <!-- ========== 全量动作库详情浮层（独立于三栏，手机上全屏弹出） ========== -->
+  <div id="exdetail"></div>
+
+</div>
+</template>
+<template id="tpl-vision">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>视频动作分析 · VISION ANALYSIS</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>动作</label><b id="k-move">深蹲</b><i></i></div>
+      <div class="kpi ok"><label>自动计数</label><b id="k-reps">0</b><i>次</i></div>
+      <div class="kpi"><label>标准次数</label><b id="k-good">0</b><i>次</i></div>
+      <div class="kpi hot"><label>平均标准度</label><b id="k-score">0</b><i>/100</i></div>
+      <div class="kpi"><label>最深蹲角</label><b id="k-knee">—</b><i>°</i></div>
+      <div class="kpi"><label>主要偏差</label><b id="k-issue">—</b><i></i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>分析参数 <em>pose v2</em></h3>
+      <div class="fld"><label>动作模板</label><select id="f-move">
+        <option value="squat">深蹲 · SQUAT</option>
+        <option value="deadlift">硬拉 · DEADLIFT</option>
+        <option value="bench">卧推 · BENCH</option>
+        <option value="pullup">引体 · PULL-UP</option>
+      </select></div>
+      <div class="fld"><label>播放速度 <em id="spd-tip">1.0×</em></label><input type="range" id="f-spd" min="0.4" max="1.8" step="0.2" value="1"></div>
+      <div class="fld"><label>骨骼关键点</label><div class="rowflex">
+        <label class="mu" style="font-size:11px"><input type="checkbox" id="f-skel" checked style="width:auto"> 显示</label>
+        <label class="mu" style="font-size:11px"><input type="checkbox" id="f-trace" checked style="width:auto"> 轨迹</label>
+        <label class="mu" style="font-size:11px"><input type="checkbox" id="f-angle" checked style="width:auto"> 角度</label>
+      </div></div>
+      <div class="btnrow">
+        <button id="btn-play" class="primary">暂停</button>
+        <button id="btn-reset">回到起点</button>
+      </div>
+      <p class="hint">本页为前端姿态识别的结果呈现：骨骼、角度与计数由参数化姿态函数生成，用于验证 PRD 第 5 章「视频分析结果页」的交互与版面。</p>
+    </section>
+    <section class="panel">
+      <h3>偏差维度 <em>本组均值</em></h3>
+      <div class="kv" id="dev-kv"></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4>动作回放 <em id="frame-tip">帧 0 / 0</em></h4>
+      <div class="vstage">
+        <canvas id="stage" width="960" height="540"></canvas>
+        <div class="hud" id="hud">CAM 01 · 60fps · POSE 17 KEYPOINTS</div>
+        <div class="reps"><b id="rep-num">0</b><i>REPS</i></div>
+        <div class="scorebar">
+          <div>膝角<b id="s-knee">—</b></div>
+          <div>髋角<b id="s-hip">—</b></div>
+          <div>躯干前倾<b id="s-torso">—</b></div>
+          <div>下放速度<b id="s-vel">—</b></div>
+          <div>本帧标准度<b id="s-score">—</b></div>
+        </div>
+      </div>
+      <div class="timeline" id="timeline" style="margin-top:10px"></div>
+      <p class="hint" style="border:none;padding-top:6px">时间轴按 rep 分段，绿色 = 标准、黄色 = 轻微偏差、橙色 = 明显偏差；点击任意位置跳转。</p>
+    </section>
+
+    <div class="grid g23">
+      <section class="card">
+        <h4>单次动作指标 <em>全部 rep</em></h4>
+        <div style="max-height:240px;overflow:auto"><table id="tbl"></table></div>
+      </section>
+      <section class="card">
+        <h4>偏差分布 <em>五维评分（越高越标准）</em></h4>
+        <div id="c-dev" class="chart"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h4>逐帧膝角曲线 <em id="curve-tip">标准区间 80–110°（底部）</em></h4>
+      <div id="c-curve" class="chart sm"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-body">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>我的训练台</b><span>身体数据 · BODY &amp; RECOVERY</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>体重</label><b id="k-w">—</b><i>kg</i></div>
+      <div class="kpi"><label>体脂率</label><b id="k-f">—</b><i>%</i></div>
+      <div class="kpi"><label>腰围</label><b id="k-waist">—</b><i>cm</i></div>
+      <div class="kpi ok"><label>恢复指数</label><b id="k-rec">—</b><i>/100</i></div>
+      <div class="kpi"><label>ACWR</label><b id="k-acwr">—</b><i></i></div>
+      <div class="kpi hot"><label>近 7 天负荷</label><b id="k-au">0</b><i>AU</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>指标录入 <em>body_metrics</em></h3>
+      <div class="fld"><label>测量日期</label><input type="date" id="f-date"></div>
+      <div class="fld"><label>体重 <em>kg</em></label><input type="number" step="0.1" id="f-weight" placeholder="74.0"></div>
+      <div class="fld"><label>体脂率 <em>%</em></label><input type="number" step="0.1" id="f-fat" placeholder="20.0"></div>
+      <div class="fld"><label>腰围 <em>cm</em></label><input type="number" step="0.1" id="f-waist" placeholder="84.0"></div>
+      <div class="fld"><label>胸围 <em>cm</em></label><input type="number" step="0.1" id="f-chest" placeholder="102.0"></div>
+      <div class="fld"><label>上臂围 <em>cm</em></label><input type="number" step="0.1" id="f-arm" placeholder="36.4"></div>
+      <div class="fld"><label>大腿围 <em>cm</em></label><input type="number" step="0.1" id="f-thigh" placeholder="58.2"></div>
+      <div class="fld"><label>静息心率 <em>bpm</em></label><input type="number" id="f-rhr" placeholder="56"></div>
+      <div class="fld"><label>睡眠时长 <em>h</em></label><input type="number" step="0.1" id="f-sleep" placeholder="7.4"></div>
+      <div class="fld"><label>HRV <em>ms</em></label><input type="number" id="f-hrv" placeholder="62"></div>
+      <div class="btnrow">
+        <button id="btn-save" class="primary">保存记录</button>
+        <button id="btn-fill" class="ghost">沿用上次</button>
+      </div>
+      <p class="hint">写入本机 <code>fittwin_body</code>，与分析页、AI 建议共用。恢复指数 = 负荷（ACWR / RPE）+ 生理（HRV / 睡眠 / 静息心率）加权。</p>
+    </section>
+    <section class="panel">
+      <h3>录入频次 <em>本机</em></h3>
+      <div class="kv" id="freq"></div>
+    </section>
+  </aside>
+
+  <main>
+    <div class="grid g23">
+      <section class="card">
+        <h4>体重与体脂趋势 <em>近 21 天</em></h4>
+        <div id="c-main" class="chart"></div>
+      </section>
+      <section class="card">
+        <h4>恢复指数 <em id="rec-day"></em></h4>
+        <div class="ring">
+          <div class="dial" id="dial"></div>
+          <div class="kv" id="rec-kv" style="flex:1"></div>
+        </div>
+        <div id="c-rec" class="chart sm" style="margin-top:6px"></div>
+      </section>
+    </div>
+
+    <div class="grid g2">
+      <section class="card">
+        <h4>围度变化 <em>腰 / 胸 / 臂 / 腿（cm）</em></h4>
+        <div id="c-girth" class="chart"></div>
+      </section>
+      <section class="card">
+        <h4>生理指标 <em>静息心率 / 睡眠 / HRV</em></h4>
+        <div id="c-phys" class="chart"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h4>历史记录 <em id="tbl-count"></em></h4>
+      <div style="max-height:260px;overflow:auto">
+        <table id="tbl"></table>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-members">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>会员档案 · MEMBERS &amp; SUBSCRIPTION</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>会员总数</label><b id="k-total">0</b><i>人</i></div>
+      <div class="kpi ok"><label>付费活跃</label><b id="k-active">0</b><i>人</i></div>
+      <div class="kpi hot"><label>MRR</label><b id="k-mrr">0</b><i>元</i></div>
+      <div class="kpi"><label>ARR</label><b id="k-arr">0</b><i>元</i></div>
+      <div class="kpi"><label>ARPU</label><b id="k-arpu">0</b><i>元</i></div>
+      <div class="kpi hot"><label>7 日内到期</label><b id="k-exp">0</b><i>人</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>筛选 <em>档案库</em></h3>
+      <div class="fld"><label>关键词</label><input id="q" placeholder="姓名 / 手机号"></div>
+      <div class="fld"><label>套餐</label><select id="f-plan"></select></div>
+      <div class="fld"><label>教练</label><select id="f-coach"></select></div>
+      <div class="fld"><label>状态</label><select id="f-status">
+        <option value="">全部</option><option value="exp">7 日内到期</option><option value="free">免费版</option>
+      </select></div>
+      <p class="hint">数据源 <code>fittwin_members</code>，与教练后台、大屏共用。</p>
+    </section>
+    <section class="panel">
+      <h3>新建会员 <em>建档</em></h3>
+      <div class="fld"><label>姓名</label><input id="n-name" placeholder="张三"></div>
+      <div class="fld"><label>性别 / 年龄</label>
+        <div class="rowflex"><select id="n-gender" style="flex:1"><option>男</option><option>女</option></select>
+        <input id="n-age" type="number" placeholder="22" style="width:74px"></div>
+      </div>
+      <div class="fld"><label>手机号</label><input id="n-phone" placeholder="13800000000"></div>
+      <div class="fld"><label>套餐</label><select id="n-plan"></select></div>
+      <div class="fld"><label>责任教练</label><select id="n-coach"></select></div>
+      <div class="btnrow"><button id="btn-add" class="primary">确认建档</button></div>
+      <p class="hint">套餐价格：免费 0 / Pro 49 / 教练版 199 / 企业版 499（元·月）</p>
+    </section>
+  </aside>
+
+  <main>
+    <div class="grid g23">
+      <section class="card">
+        <h4>会员档案卡 <em id="list-count"></em></h4>
+        <div class="mcards" id="mcards"></div>
+      </section>
+      <section class="card">
+        <h4>档案详情 <em id="det-name">未选择</em></h4>
+        <div id="detail" class="kv"></div>
+        <div class="btnrow" id="det-acts" style="margin-top:12px"></div>
+      </section>
+    </div>
+
+    <div class="grid g2">
+      <section class="card">
+        <h4>订阅结构 <em>按套餐 MRR 拆分</em></h4>
+        <div id="c-plan" class="chart"></div>
+      </section>
+      <section class="card">
+        <h4>到期提醒 <em>按剩余天数升序</em></h4>
+        <div style="max-height:238px;overflow:auto"><table id="tbl-exp"></table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h4>流失预警 <em id="churn-count">0 人</em></h4>
+      <p class="hint">口径：最近到店距今日 ≥ 14 天（方案 §3.3 会员模块），按未到店天数降序</p>
+      <div style="max-height:230px;overflow:auto"><table id="tbl-churn"></table></div>
+    </section>
+
+    <section class="card">
+      <h4>计费流水 <em>本月按会员汇总</em></h4>
+      <div style="max-height:260px;overflow:auto"><table id="tbl-bill"></table></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-compete">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>成绩与竞技分析 · COMPETITION &amp; SEASON</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>赛季</label><b id="k-season">2026 秋</b><i></i></div>
+      <div class="kpi"><label>参赛场次</label><b id="k-n">0</b><i>场</i></div>
+      <div class="kpi ok"><label>最好名次</label><b id="k-best">—</b><i></i></div>
+      <div class="kpi hot"><label>赛季积分</label><b id="k-pts">0</b><i>pts</i></div>
+      <div class="kpi"><label>体能提升项</label><b id="k-up">0</b><i>/6</i></div>
+      <div class="kpi"><label>技术统计场次</label><b id="k-tech">0</b><i>场</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>录入比赛成绩 <em>competitions</em></h3>
+      <div class="fld"><label>比赛日期</label><input type="date" id="c-date"></div>
+      <div class="fld"><label>赛事名称</label><input id="c-event" placeholder="校运会 / 省赛 / 队内测试"></div>
+      <div class="fld"><label>比赛项目</label><input id="c-item" placeholder="深蹲 / 立定跳远"></div>
+      <div class="fld"><label>成绩 / 单位</label>
+        <div class="rowflex"><input id="c-value" type="number" step="0.1" placeholder="150" style="flex:1">
+        <input id="c-unit" placeholder="kg" style="width:68px"></div>
+      </div>
+      <div class="fld"><label>名次</label><input id="c-rank" type="number" placeholder="2"></div>
+      <div class="fld"><label>级别</label><select id="c-level">
+        <option>队内</option><option>校级</option><option>省级</option><option>国家级</option>
+      </select></div>
+      <div class="btnrow"><button id="btn-add" class="primary">保存成绩</button></div>
+      <p class="hint">写入 <code>fittwin_compete</code>。赛季积分规则：第 1 名 100、第 2 名 85、第 3 名 72，其后每名递减 6 分。</p>
+    </section>
+    <section class="panel">
+      <h3>赛季概览 <em>汇总</em></h3>
+      <div class="kv" id="season-kv"></div>
+    </section>
+  </aside>
+
+  <main>
+    <div class="grid g2">
+      <section class="card">
+        <h4>体能测试雷达 <em>本期 vs 上期（归一化）</em></h4>
+        <div id="c-radar" class="chart"></div>
+      </section>
+      <section class="card">
+        <h4>力量三项进步 <em>kg</em></h4>
+        <div id="c-lift" class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid g23">
+      <section class="card">
+        <h4>赛事成绩 <em id="tbl-count"></em></h4>
+        <div style="max-height:262px;overflow:auto"><table id="tbl"></table></div>
+      </section>
+      <section class="card">
+        <h4>技术统计 <em>球类对抗 · 近 6 场</em></h4>
+        <div id="c-tech" class="chart sm"></div>
+        <div style="margin-top:6px" class="kv" id="tech-kv"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h4>赛季积分曲线 <em>按比赛时间累计</em></h4>
+      <div id="c-pts" class="chart sm"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-admin">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>运营后台 · 门店 / 器械 / 组织 / 成就</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>门店</label><b id="k-store">0</b><i>家</i></div>
+      <div class="kpi ok"><label>器械在线率</label><b id="k-online">0</b><i>%</i></div>
+      <div class="kpi"><label>器械总数</label><b id="k-dev">0</b><i>台</i></div>
+      <div class="kpi"><label>教练 / 员工</label><b id="k-staff">0</b><i>人</i></div>
+      <div class="kpi hot"><label>本月营收</label><b id="k-rev">0</b><i>元</i></div>
+      <div class="kpi"><label>成就解锁</label><b id="k-badge">0</b><i>/12</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>门店台账 <em id="store-tip"></em></h3>
+      <div class="fld"><label>新增门店</label><input id="f-store" placeholder="如 福州大学城店"></div>
+      <div class="fld"><label>城市 / 器械数</label><div class="rowflex">
+        <input id="f-city" placeholder="福州" style="flex:1">
+        <input id="f-count" type="number" value="24" min="1" max="200" style="width:80px">
+      </div></div>
+      <div class="btnrow"><button id="btn-addstore" class="primary">写入门店</button></div>
+      <p class="hint">门店与器械台账存于 <code>fittwin_admin</code>，会员数实时取自会员模块。</p>
+    </section>
+    <section class="panel">
+      <h3>器械状态 <em>全门店</em></h3>
+      <div id="c-state" class="chart sm"></div>
+      <div class="kv" id="state-kv" style="margin-top:8px"></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <h4>门店清单 <em id="store-count"></em></h4>
+      <table id="tbl-store"></table>
+    </section>
+
+    <div class="grid g23">
+      <section class="card">
+        <h4>器械台账 <em id="dev-count"></em></h4>
+        <div style="max-height:270px;overflow:auto"><table id="tbl-dev"></table></div>
+      </section>
+      <section class="card">
+        <h4>组织架构 <em>部门 / 岗位 / 在编</em></h4>
+        <div id="org"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h4>成就体系 <em id="badge-tip"></em></h4>
+      <div id="badges" class="badges"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<template id="tpl-coach">
+<aside id="side">
+  <div class="logo">
+    <div class="logo-mark">FT</div>
+    <div class="logo-txt"><b>FIT-TWIN</b><span>COACH CONSOLE</span></div>
+  </div>
+  <div class="team-pick">
+    <span>当前队伍</span>
+    <b>省体校 · 力量举队</b>
+  </div>
+  <nav>
+    <a class="nav-item on" data-view="roster"><i>◈</i><span>运动员名册</span></a>
+    <a class="nav-item" data-view="assign"><i>◱</i><span>计划下发</span></a>
+    <a class="nav-item" data-view="review"><i>✎</i><span>反馈审阅</span></a>
+    <a class="nav-item" data-view="video"><i>▶</i><span>视频分析队列</span></a>
+    <a class="nav-item" data-view="team"><i>▦</i><span>团队负荷</span></a>
+  </nav>
+  <div class="side-foot">
+    <div class="mini-stat"><span>待处理</span><b id="sf-todo">--</b></div>
+    <div class="mini-stat"><span>高风险</span><b id="sf-risk" class="warn">--</b></div>
+  </div>
+</aside>
+
+<main id="main">
+  <header id="head">
+    <div>
+      <h1 id="view-title">运动员名册</h1>
+      <p id="view-sub">队伍负荷与训练合规总览</p>
+    </div>
+    <div class="head-right">
+      <div class="who">
+        <div class="avatar">陈</div>
+        <div><b>陈教练</b><span>主教练 · 力量举</span></div>
+      </div>
+      <div class="range mono" id="today-txt">--</div>
+    </div>
+  </header>
+
+  <!-- 名册 -->
+  <section class="view on" id="v-roster">
+    <div class="kpi-row">
+      <div class="kpi"><span>在册运动员</span><b id="k-total">--</b><i>人</i></div>
+      <div class="kpi"><span>本周达标</span><b id="k-done">--</b><i>人</i></div>
+      <div class="kpi"><span>待审反馈</span><b id="k-review">--</b><i>条</i></div>
+      <div class="kpi"><span>ACWR 高风险</span><b id="k-risk">--</b><i>人</i></div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span>运动员卡片</span><span class="dim">点击查看详情</span></div>
+      <div class="roster" id="roster"></div>
+    </div>
+  </section>
+
+  <!-- 计划下发 -->
+  <section class="view" id="v-assign">
+    <div class="grid-assign">
+      <div class="card">
+        <div class="card-t"><span>选择运动员</span><span class="dim" id="pick-count">已选 0</span></div>
+        <div class="pick-list" id="pick-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-t"><span>周期模板</span><span class="dim">下发前可调每周参数</span></div>
+        <div class="tpl-row" id="tpl-row"></div>
+        <div class="assign-form">
+          <label>起始周（周一）</label>
+          <input type="date" id="a-start">
+          <label>周期长度</label>
+          <div class="seg" id="a-weeks">
+            <span class="on" data-n="4">4 周</span><span data-n="6">6 周</span><span data-n="8">8 周</span>
+          </div>
+        </div>
+        <div class="week-cfg" id="week-cfg"></div>
+        <button id="a-submit">下发训练计划</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 反馈审阅 -->
+  <section class="view" id="v-review">
+    <div class="grid-review">
+      <div class="card">
+        <div class="card-t"><span>待审反馈</span><span class="dim" id="rv-count">--</span></div>
+        <div class="rv-list" id="rv-list"></div>
+      </div>
+      <div class="card" id="rv-detail">
+        <div class="card-t"><span>反馈详情</span><span class="dim" id="rv-id">--</span></div>
+        <div class="empty" id="rv-empty">左侧选择一条反馈进行审阅</div>
+        <div class="rv-body" id="rv-body" style="display:none">
+          <div class="rv-ath" id="rv-ath"></div>
+          <div class="rv-block"><b>运动员主观反馈</b><p id="rv-text"></p></div>
+          <div class="rv-block"><b>系统采集数据</b><div id="rv-data"></div></div>
+          <div class="rv-block"><b>教练审阅意见</b>
+            <textarea id="rv-note" placeholder="填写调整意见或确认说明…"></textarea>
+          </div>
+          <div class="rv-actions">
+            <button class="btn-ok" id="rv-pass">通过</button>
+            <button class="btn-no" id="rv-reject">打回修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视频队列 -->
+  <section class="view" id="v-video">
+    <div class="card">
+      <div class="card-t"><span>视频分析队列</span><span class="dim">姿态识别 + 动作质量评分</span></div>
+      <div class="table-wrap"><table id="vid-table">
+        <thead><tr><th>文件</th><th>运动员</th><th>动作</th><th>时长</th><th>状态</th><th>置信度</th><th>结论</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span>选中任务结论</span><span class="dim" id="vid-cur">--</span></div>
+      <div id="vid-detail" class="empty">点击上方任意一行查看分析结论</div>
+    </div>
+  </section>
+
+  <!-- 团队负荷 -->
+  <section class="view" id="v-team">
+    <div class="card">
+      <div class="card-t"><span>队伍负荷热力矩阵</span><span class="dim">行=运动员 · 列=最近 4 周 · 色深=负荷 AU</span></div>
+      <div id="heat" class="heat"></div>
+      <div class="heat-legend"><span>低</span><i></i><i></i><i></i><i></i><span>高</span></div>
+    </div>
+    <div class="card">
+      <div class="card-t"><span>ACWR 排行</span><span class="dim">红线 1.5</span></div>
+      <div id="rank" class="rank"></div>
+    </div>
+  </section>
+</main>
+
+<div id="drawer-mask"></div>
+<aside id="drawer">
+  <div class="dr-head"><b id="dr-name">--</b><span id="dr-close">✕</span></div>
+  <div id="dr-body"></div>
+</aside>
+
+<div id="toast"></div>
+</template>
+<template id="tpl-device">
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FIT-TWIN</b><span>穿戴与器械接入 · DEVICE SYNC</span></div>
+    <div id="kpis">
+      <div class="kpi key"><label>在线设备</label><b id="k-on">0</b><i>台</i></div>
+      <div class="kpi"><label>设备总数</label><b id="k-all">0</b><i>台</i></div>
+      <div class="kpi hot"><label>今日同步</label><b id="k-sync">0</b><i>次</i></div>
+      <div class="kpi ok"><label>最近同步</label><b id="k-last">—</b><i>分钟前</i></div>
+      <div class="kpi"><label>平均电量</label><b id="k-bat">—</b><i>%</i></div>
+      <div class="kpi"><label>今日步数</label><b id="k-step">0</b><i>步</i></div>
+    </div>
+    
+  </header>
+
+  <aside>
+    <section class="panel">
+      <h3>同步控制 <em>gateway</em></h3>
+      <div class="btnrow">
+        <button id="btn-all" class="primary">全量同步</button>
+        <button id="btn-auto">开启自动同步</button>
+      </div>
+      <div class="fld" style="margin-top:12px"><label>自动同步间隔 <em id="auto-tip">关闭</em></label>
+        <input type="range" id="auto-range" min="3" max="30" step="3" value="9"></div>
+      <p class="hint">全量同步会依次拉取手环运动数据、体脂秤体成分、器械网关训练计数，写入 <code>fittwin_device_log</code> 与身体指标库。</p>
+    </section>
+    <section class="panel">
+      <h3>接入协议 <em>已支持</em></h3>
+      <div class="kv">
+        <span>BLE</span><b>手环 / 心率带 / 体脂秤</b>
+        <span>MQTT</span><b>器械网关（力量区）</b>
+        <span>RS485</span><b>跑步机 / 划船机</b>
+        <span>Modbus</span><b>体测一体机</b>
+        <span>HTTP</span><b>第三方数据回传</b>
+      </div>
+      <p class="hint">当前为前端模拟接入：所有同步动作在本机完成，无真实蓝牙连接。</p>
+    </section>
+  </aside>
+
+  <main>
+    <div class="grid g3" id="devgrid"></div>
+
+    <div class="grid g23">
+      <section class="card">
+        <h4>实时同步日志 <em id="log-count"></em></h4>
+        <div id="logbox" style="max-height:250px;overflow:auto;font-size:12px;line-height:1.9;font-family:ui-monospace,Consolas,monospace"></div>
+      </section>
+      <section class="card">
+        <h4>今日接入数据 <em>手环 / 秤 / 网关</em></h4>
+        <div id="c-hour" class="chart sm"></div>
+        <div class="kv" id="today-kv" style="margin-top:8px"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+</template>
+<script src="static/js/store.js"></script>
+<script src="static/js/shell.js"></script>
+</body>
+</html>

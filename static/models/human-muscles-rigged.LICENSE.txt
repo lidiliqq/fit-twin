@@ -1,0 +1,23 @@
+Human Muscles (rigged) — CC0 1.0 Universal
+==========================================
+
+Source page:
+https://grab3d.com/models/anatomy/human-muscles/
+
+Download used:
+https://grab3d.com/dl/human-muscles-rigged/human-muscles-rigged.glb
+
+Creator / publisher: Grab3D
+License: CC0 1.0 Universal (Public Domain Dedication)
+Attribution: not required.
+
+Asset details from the GLB metadata:
+- rigged human muscles, Meshy auto-rig, 24 humanoid bones
+- two animation clips: walk, run
+- 1.80 m tall, 601k triangles, 4K PBR textures
+- source: grab3d.com
+
+Modifications in this project:
+- material replaced with a tan skin shader
+- shader-painted compression shorts, waistband, helmet, visor and shoes
+- integrated as the default character of the 9:16 3D video workshop

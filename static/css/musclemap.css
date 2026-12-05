@@ -1,0 +1,66 @@
+/* FIT-TWIN · 肌肉图谱 */
+#mm-wrap { position: relative; width: 100%; height: 100%; min-height: 520px; background: radial-gradient(120% 90% at 50% 20%, #101C2A 0%, #0A121C 55%, #060B12 100%); overflow: hidden; }
+#mm-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+
+.mm-top { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; z-index: 3; }
+.mm-hint { font-size: 12px; color: #6B8095; letter-spacing: 0.04em; }
+.mm-hint b { color: #9DB4C8; font-weight: 600; }
+.mm-tools { display: flex; gap: 8px; pointer-events: auto; }
+.mm-tb { background: rgba(14, 26, 38, 0.85); border: 1px solid #1E3448; color: #9DB4C8; font-size: 12px; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.18s; }
+.mm-tb:hover { border-color: #00A8C8; color: #CFF3FF; }
+.mm-tb.on { background: rgba(0, 168, 200, 0.16); border-color: #00A8C8; color: #4FE1FF; }
+
+#mm-tip { position: absolute; display: none; z-index: 5; pointer-events: none; background: rgba(9, 17, 26, 0.94); border: 1px solid rgba(0, 168, 200, 0.45); border-radius: 8px; padding: 7px 12px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
+#mm-tip b { display: block; font-size: 13px; color: #E8F4FF; }
+#mm-tip span { display: block; font-size: 10px; color: #6B8095; letter-spacing: 0.05em; margin-top: 1px; }
+
+/* ---------- 右侧信息面板 ---------- */
+#mm-panel { position: absolute; top: 12px; right: 12px; bottom: 12px; width: 356px; z-index: 6; background: rgba(9, 16, 25, 0.94); border: 1px solid #1E3448; border-radius: 14px; backdrop-filter: blur(10px); box-shadow: -10px 0 40px rgba(0, 0, 0, 0.4); transform: translateX(115%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1); display: flex; flex-direction: column; overflow: hidden; }
+#mm-panel.on { transform: translateX(0); }
+
+.mm-p-head { display: flex; align-items: baseline; gap: 10px; padding: 18px 18px 12px; border-bottom: 1px solid #142334; }
+.mm-p-head b { font-size: 19px; color: #E8F4FF; letter-spacing: 0.02em; }
+.mm-p-head span { font-size: 11px; color: #52657A; letter-spacing: 0.08em; flex: 1; text-transform: uppercase; }
+#mm-p-close { background: none; border: none; color: #52657A; font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+#mm-p-close:hover { color: #E8F4FF; background: #16283A; }
+
+.mm-p-body { flex: 1; overflow-y: auto; padding: 14px 18px 18px; }
+.mm-p-body::-webkit-scrollbar { width: 6px; }
+.mm-p-body::-webkit-scrollbar-thumb { background: #1E3448; border-radius: 3px; }
+
+.mm-p-sec h4 { margin: 4px 0 10px; font-size: 12px; color: #4FE1FF; letter-spacing: 0.14em; font-weight: 600; }
+.mm-p-sec h4::before { content: '◈ '; color: #00A8C8; }
+.mm-p-sec { margin-bottom: 20px; }
+
+.mm-status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #6B8095; }
+.mm-status-row b { font-size: 14px; }
+.mm-status-row .lv.good { color: #7CFF3D; }
+.mm-status-row .lv.mid { color: #FFC24D; }
+.mm-status-row .lv.warn { color: #FF6B3D; }
+
+.mm-bar { height: 6px; border-radius: 3px; background: #122234; overflow: hidden; margin-bottom: 10px; }
+.mm-bar i { display: block; height: 100%; width: 30%; border-radius: 3px; background: linear-gradient(90deg, #FF6B3D, #FFC24D); transition: width 0.4s; }
+.mm-bar-label { font-size: 10px; color: #52657A; margin-bottom: 8px; }
+
+#mm-p-note { font-size: 12.5px; line-height: 1.7; color: #9DB4C8; margin: 0 0 12px; }
+
+#mm-p-real { display: grid; gap: 6px; margin-bottom: 4px; }
+#mm-p-real span { font-size: 11px; color: #52657A; }
+#mm-p-real b { font-size: 11.5px; color: #7CFF3D; font-weight: 600; text-align: right; }
+#mm-p-real > * { display: flex; justify-content: space-between; align-items: center; background: rgba(124, 255, 61, 0.05); border: 1px solid rgba(124, 255, 61, 0.14); border-radius: 8px; padding: 7px 10px; }
+
+.mm-ex { background: #0E1A28; border: 1px solid #16293B; border-radius: 10px; padding: 11px 13px; margin-bottom: 9px; }
+.mm-ex-t { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.mm-ex-t b { font-size: 13.5px; color: #E8F4FF; }
+.mm-ex-t a { font-size: 11px; color: #00C7E8; text-decoration: none; }
+.mm-ex-t a:hover { text-decoration: underline; }
+.mm-ex-kv { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.mm-ex-kv span { font-size: 11px; color: #9DB4C8; background: #142334; border-radius: 999px; padding: 3px 9px; }
+.mm-ex p { margin: 0; font-size: 11.5px; line-height: 1.6; color: #6B8095; }
+.mm-empty { font-size: 12px; color: #52657A; }
+
+/* 屏幕较窄时面板转为底部抽屉 */
+@media (max-width: 860px) {
+  #mm-panel { top: auto; left: 12px; right: 12px; width: auto; height: 46%; transform: translateY(115%); }
+  #mm-panel.on { transform: translateY(0); }
+}

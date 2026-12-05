@@ -1,0 +1,196 @@
+/* ============ 全量动作库（exercises.js 配套样式） ============ */
+
+/* 模式切换：全量库模式隐藏器械选择以外的差异样式 */
+.lib-tabs {
+  display: flex;
+  gap: 6px;
+  margin-left: 10px;
+}
+.lib-tab {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.09);
+  color: #8fa3b8;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: .15s;
+  white-space: nowrap;
+}
+.lib-tab:hover { color: #cfe0f0; border-color: rgba(255,255,255,.2); }
+.lib-tab.on {
+  background: rgba(0,229,255,.12);
+  border-color: rgba(0,229,255,.4);
+  color: #00E5FF;
+}
+
+/* 器械筛选下拉 */
+.ex-equip {
+  display: none;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  color: #cfe0f0;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  margin-left: 8px;
+  outline: none;
+}
+.ex-mode .ex-equip { display: inline-block; }
+
+/* chips 里的计数 */
+.chip i {
+  font-style: normal;
+  opacity: .55;
+  margin-left: 4px;
+  font-size: 10px;
+}
+
+/* 全量库列表项 */
+.ex-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.ex-item .ex-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: rgba(255,255,255,.05);
+  flex: none;
+}
+.ex-item .ex-meta { min-width: 0; flex: 1; }
+.ex-item .ex-meta b {
+  display: block;
+  font-size: 13px;
+  color: #dfeaf5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ex-item .ex-meta span {
+  display: block;
+  font-size: 11px;
+  color: #52657a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.ex-item.on { background: rgba(0,229,255,.07); }
+.ex-item.on .ex-meta b { color: #00E5FF; }
+.ex-more {
+  text-align: center;
+  color: #52657a;
+  font-size: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  border-top: 1px dashed rgba(255,255,255,.07);
+}
+.ex-more:hover { color: #8fa3b8; }
+
+/* ---------- 详情浮层（全屏模态，桌面/手机通用） ---------- */
+#exdetail {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3,6,12,.78);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  padding: 14px;
+}
+#exdetail.on { display: flex; }
+.exd-card {
+  width: min(680px, 92%);
+  max-height: 86%;
+  overflow: auto;
+  background: #0c1220;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  display: flex;
+  gap: 18px;
+  padding: 18px;
+  position: relative;
+}
+.exd-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: rgba(255,255,255,.06);
+  border: none;
+  color: #8fa3b8;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+.exd-close:hover { color: #fff; background: rgba(255,255,255,.14); }
+.exd-media {
+  width: 220px;
+  flex: none;
+  align-self: flex-start;
+}
+.exd-media img {
+  width: 100%;
+  border-radius: 12px;
+  background: #05080f;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.exd-info { flex: 1; min-width: 0; }
+.exd-info h2 { margin: 0; font-size: 20px; color: #eef5fb; }
+.exd-en { margin: 2px 0 10px; color: #52657a; font-size: 12px; }
+.exd-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.exd-tags .tag {
+  background: rgba(0,229,255,.1);
+  color: #00E5FF;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+.exd-info h3 {
+  font-size: 12px;
+  color: #8fa3b8;
+  margin: 12px 0 6px;
+  letter-spacing: .08em;
+}
+.exd-mus b { color: #FF6B3D; font-size: 13px; margin-right: 6px; }
+.exd-mus i {
+  font-style: normal;
+  color: #00bcd4;
+  font-size: 12px;
+  background: rgba(0,188,212,.08);
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-right: 5px;
+}
+.exd-desc { color: #a9bccd; font-size: 13px; line-height: 1.8; margin: 0; }
+.exd-video { margin: 0 0 4px; }
+.exd-video iframe, .exd-video video {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  border-radius: 10px; border: 1px solid rgba(0,229,255,.18); background: #000;
+}
+
+@media (max-width: 760px) {
+  .exd-card { flex-direction: column; }
+  .exd-media { width: 100%; }
+  .exd-media img { max-height: 260px; object-fit: contain; }
+  .exd-card { max-height: 84vh; }
+  .exd-close { width: 34px; height: 34px; font-size: 18px; }
+}
+
+/* ---------- 窄屏（≤900px 与 library.css 堆叠断点一致） ---------- */
+@media (max-width: 900px) {
+  /* 全量库模式：隐藏 3D 区与右栏，列表占满整屏 */
+  .ex-mode #stage,
+  .ex-mode #detail { display: none; }
+  .ex-mode .list { max-height: none; }
+  /* 部位 chips 可换行 */
+  .chips { flex-wrap: wrap; }
+  /* 3D 控制按钮条防溢出 */
+  .stage-top { flex-wrap: wrap; gap: 6px; }
+}

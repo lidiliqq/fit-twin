@@ -1,0 +1,23 @@
+# 本地数据与数据库（含训练记录等敏感数据）
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# 测试截图与临时文件
+shots/
+backup/
+.edge-*/
+.slidep/
+
+# WorkBuddy 项目数据
+.workbuddy/
+*.genie
+
+# Node 依赖与日志
+node_modules/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
