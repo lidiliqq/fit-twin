@@ -282,8 +282,8 @@
           Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
           cell.classList.add('on');
           // 低分偏绿、高分偏橙，直观反映强度
-          cell.style.background = n <= 4 ? 'linear-gradient(160deg,#7CFF3D,#4BC71F)'
-            : n <= 7 ? 'linear-gradient(160deg,#00E5FF,#0090B8)'
+          cell.style.background = n <= 4 ? 'linear-gradient(160deg,#6BFFD0,#4BC71F)'
+            : n <= 7 ? 'linear-gradient(160deg,#2BF0B4,#23C4A0)'
             : 'linear-gradient(160deg,#FFB13D,#FF6B3D)';
         });
         box.appendChild(cell);

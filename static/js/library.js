@@ -182,6 +182,238 @@
     }
   ];
 
+  /* ---------------- 动作指导深度数据（步骤 / 呼吸 / 握距站距） ----------------
+     仅补充指导字段，不改动既有 points / faults / rx / alt。
+     步骤按「准备 → 发力 → 结束」三段，便于用户按阶段照做。 */
+  var GUIDE = {
+    squat: {
+      steps: {
+        prep: ['杠铃架高度设在锁骨下方约一拳，钻杆置于斜方肌上部（高杠）或三角肌后束（低杠）',
+          '双手对称握杠，握距略宽于肩，肩胛后缩收紧上背',
+          '双脚与肩同宽，脚尖外展 15–30 度，足中踩实',
+          '吸气收腹、肋骨下压，形成刚性躯干后离架，退两步站稳'],
+        go: ['屈髋屈膝同步启动，膝盖沿脚尖方向推开，不内扣',
+          '杠铃始终在足中垂线上，躯干角度全程保持恒定',
+          '下蹲至髋关节低于膝盖，底部不停顿、不卸掉张力',
+          '由髋膝同步伸展起身，脚掌前后受力均匀，不要只用脚跟或脚尖'],
+        end: ['起身站直后先不锁死膝盖，保持躯干张力',
+          '完全站直后呼气，确认杠铃在上背稳定',
+          '走回架前，杠铃同时落回两侧挂钩',
+          '确认挂稳后再松手放松，避免回架时松背']
+      },
+      breath: { inhale: '下蹲前吸气入腹，屏气收紧核心（瓦氏呼吸）', exhale: '起身过最难段（约三分之二站高）后呼气', rhythm: '一次动作一次呼吸：吸气 → 下蹲 → 屏气起身 → 顶点呼气' },
+      grip: '闭握（拇指扣杠），握距略宽于肩；肩胛后缩把杠铃压在上背，不靠双手托举',
+      stance: '与肩同宽，脚尖外展 15–30 度；足中受力，脚跟与脚掌前部同时贴地'
+    },
+    hinge: {
+      steps: {
+        prep: ['站距与髋同宽，杠铃贴近胫骨，脚尖朝前',
+          '屈膝约 15 度并锁定，肩线落在杠铃正上方',
+          '肩胛下沉、背阔肌收紧把杠铃夹住，背部保持中立',
+          '收腹吸气建立腹压后再启动屈髋'],
+        go: ['以髋为轴把臀部向后推，躯干刚性前倾',
+          '杠铃贴大腿、小腿前侧上下滑，不远离身体',
+          '下至腘绳肌明显牵拉（约膝下 5–10cm），骨盆不前倾翻转',
+          '伸髋收臀起身，顶点夹臀但不过度后仰'],
+        end: ['最后一组结束把杠铃放回地面或架上，先屈髋再屈膝',
+          '站直后呼气，再松开握力',
+          '检查腰部有无代偿酸痛，再整理器械']
+      },
+      breath: { inhale: '屈髋下放前吸气入腹，屏气维持腹压', exhale: '伸髋站直后呼气', rhythm: '一次动作一次呼吸；大重量全程屏气，回顶部小口换气' },
+      grip: '双正握与肩同宽，拇指绕杠防滚动；握力先力竭时用锁握或助力带',
+      stance: '与髋同宽，脚尖朝前；膝盖微屈锁定，全程角度不变'
+    },
+    lunge: {
+      steps: {
+        prep: ['训练凳高度约膝下 5–10cm，背对凳子站立',
+          '后脚脚背搭凳，前脚向前迈出一大步（约小腿长度）',
+          '前脚全掌踩实，后脚只作支撑不发力',
+          '躯干直立微前倾，收腹，双手持哑铃于体侧'],
+        go: ['垂直下沉，前腿髋膝同时屈曲',
+          '膝盖沿脚尖方向前移，不内扣、不过度超过脚尖',
+          '下沉至前腿大腿接近水平或略低',
+          '前脚全掌蹬地起身，顶点前腿不完全锁死'],
+        end: ['完成一侧先站稳，再把后脚收回落地',
+          '换侧前重新调整凳距，避免前脚离凳太近',
+          '两侧做完再放下哑铃，先屈髋再屈膝']
+      },
+      breath: { inhale: '下沉时吸气', exhale: '蹬地起身过最难段时呼气', rhythm: '每侧下沉一次呼吸一次；左右两侧节奏保持一致' },
+      grip: '双手持哑铃自然下垂于体侧，掌心相对；握紧但手腕中立，不靠握力代偿',
+      stance: '前后开立：前脚距凳约一大步，全掌踩实；两脚横向保持与髋同宽，不踩成一条线'
+    },
+    bench: {
+      steps: {
+        prep: ['调整卧推凳角度使杠铃下放能触到乳线，眼睛位于杠铃正下方',
+          '五点支撑：后脑、上背、臀部贴凳，双脚踩实地面',
+          '肩胛骨后缩下沉形成稳定上背平台，胸部微挺',
+          '握距以最低点时前臂垂直地面为准，闭握扣拇指'],
+        go: ['出杠后把杠铃移到肩关节正上方，手臂微屈锁定',
+          '吸气屏气，杠铃控制下放至乳线附近',
+          '前臂垂直地面，肘部与躯干约 45–70 度夹角',
+          '推起先推胸再伸肘，杠铃回到肩正上方'],
+        end: ['最后一次推起后把杠铃移向立柱挂钩',
+          '确认两侧都挂稳再松手',
+          '松手后小口呼气，肩胛先放松再坐起']
+      },
+      breath: { inhale: '下放前吸气并屏气', exhale: '推过最难段（行程中后段）后呼气', rhythm: '一次动作一次呼吸；组内维持腹压，不频繁换气' },
+      grip: '闭握拇指扣杠，握距约 1.5 倍肩宽；手腕中立不后折，杠铃压在掌根',
+      stance: '双脚踩实地面，膝与髋大致同高或略低；臀部全程贴凳，不做过度反弓'
+    },
+    ohp: {
+      steps: {
+        prep: ['杠铃置于锁骨前上方，握距略宽于肩',
+          '前臂垂直地面，肘部略在杠铃前下方',
+          '双脚与肩同宽，收臀收腹，肋骨下压不外翻',
+          '深吸气建立腹压，视线平视前方'],
+        go: ['杠铃沿面部前方垂直上推，头部略后让位',
+          '杠铃过额后头部穿回，杠铃走头顶正上方',
+          '躯干全程刚性，腰不反弓代偿',
+          '过顶后肩胛上旋，把杠铃锁定在头顶'],
+        end: ['最后一次过顶锁定后控制下放回锁骨',
+          '杠铃落到锁骨后再放松握力，肩部下沉',
+          '放下杠铃后呼气，不要立刻松背']
+      },
+      breath: { inhale: '上推前吸气屏气', exhale: '过顶锁定后呼气', rhythm: '一次动作一次呼吸；过顶期间保持腹压、不塌腰' },
+      grip: '闭握，握距略宽于肩（以前臂垂直地面为准）；手腕中立，杠铃落在掌根',
+      stance: '与肩同宽，脚尖朝前；臀部与股四头肌收紧，膝盖不锁死'
+    },
+    pushdown: {
+      steps: {
+        prep: ['龙门架滑轮调至高位，装绳索或直杆',
+          '面向器械站立，双脚与肩同宽',
+          '上臂夹紧躯干两侧，肘部固定在体侧',
+          '上身微前倾约 10 度，收腹'],
+        go: ['仅前臂下压，肘部位置全程不变',
+          '下压至肘接近伸直，顶峰收缩 1 秒',
+          '手腕保持中立，不塌腕',
+          '回程控制至前臂约 90 度，保持绳索张力'],
+        end: ['最后一次下压后把绳索挂回挂钩',
+          '松手前先让配重片落稳',
+          '肩部下沉放松，避免长时间耸肩']
+      },
+      breath: { inhale: '回程（前臂抬起）时吸气', exhale: '下压发力时呼气', rhythm: '一次动作一次呼吸，与下压节奏同步' },
+      grip: '双手握绳索两端掌心相对、拇指绕握；直杆则与肩同宽正握，手腕中立',
+      stance: '与肩同宽，双膝微屈，重心在前脚掌；身体前倾不超过 15 度，不用体重压'
+    },
+    pullup: {
+      steps: {
+        prep: ['正握单杠，握距略宽于肩，拇指绕杠',
+          '完全悬垂，肩胛先下沉后收，不松散',
+          '核心收紧，双腿并拢微屈，脚尖朝下',
+          '深吸气准备上拉'],
+        go: ['想象用肘部向下拉，胸骨靠近横杆',
+          '上拉至下巴过杆或胸口接近杆',
+          '肩胛充分下沉后缩，不耸肩',
+          '下放控制 2 秒，回到完全悬垂但不松肩'],
+        end: ['最后一次下放后保持悬垂 1 秒再落地',
+          '落地屈膝缓冲，避免直腿硬落',
+          '松杠后活动肩关节，不立即负重']
+      },
+      breath: { inhale: '悬垂时吸气', exhale: '上拉过最难段时呼气', rhythm: '一次动作一次呼吸；组内不憋气，节奏均匀' },
+      grip: '正握，握距约 1.2–1.5 倍肩宽；拇指绕杠闭握，握在掌根与指根之间',
+      stance: '双腿并拢自然下垂，膝微屈；核心收紧防摆荡，脚尖朝下'
+    },
+    row: {
+      steps: {
+        prep: ['双脚与髋同宽，杠铃贴胫骨，屈髋前倾至躯干约 45 度',
+          '膝盖微屈、臀部向后，背部中立刚性',
+          '双手正握略宽于肩，杠铃自然下垂于膝前',
+          '收腹吸气建立腹压'],
+        go: ['肘部沿身体两侧向后拉，杠铃拉向肚脐',
+          '顶点肩胛后缩挤压，肩不耸',
+          '躯干角度全程不变，不靠起身借力',
+          '控制下放至手臂伸直，保持背部张力'],
+        end: ['最后一次把杠铃放回地面，先屈髋再屈膝',
+          '站直后呼气，再松开握力',
+          '放下杠铃避免弯腰甩放']
+      },
+      breath: { inhale: '下放（离心）时吸气', exhale: '拉起发力时呼气', rhythm: '一次动作一次呼吸；大重量可在拉起前屏气' },
+      grip: '正握略宽于肩，拇指绕杠；握紧防滚动，握力先力竭时用助力带',
+      stance: '与髋同宽，膝盖微屈锁定；重心在足中，臀部持续向后，不塌腰'
+    },
+    curl: {
+      steps: {
+        prep: ['站直，双脚与肩同宽，哑铃自然下垂于体侧',
+          '上臂贴紧躯干两侧，肩部下沉',
+          '掌心相对（中立握）起始，手腕中立',
+          '收腹，避免用腰摆动'],
+        go: ['前臂弯举同时旋后，掌心转向上方',
+          '肘部固定不前后移动，仅前臂运动',
+          '顶峰收缩 1 秒，感受肱二头肌峰',
+          '离心下放 3 秒，肘部不完全锁死'],
+        end: ['最后一次下放后把哑铃放回架上',
+          '放回时屈髋屈膝，避免弯腰甩放',
+          '两侧做完再放松肩部，不立即过度拉伸']
+      },
+      breath: { inhale: '下放时吸气', exhale: '弯举发力时呼气', rhythm: '一次动作一次呼吸；交替做时左右节奏保持一致' },
+      grip: '中立握起始，弯举过程旋后至掌心向上；手腕中立不后折，握在掌根',
+      stance: '与肩同宽，脚尖朝前；膝盖微屈不锁死，躯干直立不前后晃动'
+    },
+    carry: {
+      steps: {
+        prep: ['双手各持一只哑铃或提六角杠，左右重量一致',
+          '站直挺胸，肩胛下沉，肋骨下压',
+          '手腕中立，握紧但不耸肩',
+          '收腹建立腹压，视线平视前方'],
+        go: ['小步幅平稳前进，步频稳定',
+          '骨盆保持水平，躯干不左右晃',
+          '手臂自然下垂，不贴大腿借力',
+          '全程维持腹压，不长时间憋气'],
+        end: ['到达终点先站稳，再屈髋屈膝放下重量',
+          '左右同时落地，避免单侧先松手',
+          '放下后站直深呼吸，放松握力']
+      },
+      breath: { inhale: '起步前吸气', exhale: '行进中保持浅而稳的呼吸', rhythm: '按步频呼吸：2–3 步一吸、2–3 步一呼' },
+      grip: '双手闭握握在把手中央；手腕中立，以握力可持续为限，力竭前先降重量',
+      stance: '与髋同宽站立，脚尖朝前；行进时步幅小而稳，脚跟到前掌滚动落地'
+    },
+    hangraise: {
+      steps: {
+        prep: ['正握单杠，握距与肩同宽，完全悬垂',
+          '肩胛轻微下沉稳定肩带，不松垮',
+          '双腿并拢，核心收紧',
+          '呼气后先做骨盆后倾'],
+        go: ['先骨盆后倾再抬腿，避免只靠髋屈肌',
+          '双腿抬至水平以上，膝盖可微屈',
+          '顶点短暂停顿，腹直肌持续收缩',
+          '下放控制 2–3 秒，避免摆荡'],
+        end: ['最后一次下放后保持悬垂稳定再落地',
+          '落地屈膝缓冲，活动肩与髋',
+          '松杠后不立刻弯腰，先站直放松']
+      },
+      breath: { inhale: '下放（双腿下落）时吸气', exhale: '抬腿发力时呼气', rhythm: '一次动作一次呼吸；组内不憋气，避免摆荡' },
+      grip: '正握与肩同宽，拇指绕杠闭握；握在掌根，悬垂时肩不耸',
+      stance: '双腿并拢自然下垂，膝微屈；脚尖朝下，核心收紧防止前后摆'
+    },
+    antirotate: {
+      steps: {
+        prep: ['龙门架滑轮调至胸高，侧对器械站立',
+          '双脚与肩同宽，膝盖微屈，重心均匀',
+          '双手在胸前握住把手，先把阻力控制住',
+          '收腹、肋骨下压，肩胛稳定'],
+        go: ['双臂向前伸直，躯干保持正对前方',
+          '躯干不被拉转，骨盆与肩线始终朝前',
+          '顶峰保持 2 秒，呼吸不憋',
+          '控制收回到胸前，全程无侧倾'],
+        end: ['最后一次收回后把绳索挂回挂钩',
+          '先让配重落稳再松手，避免回弹',
+          '两侧做完再放松躯干旋转肌群']
+      },
+      breath: { inhale: '伸直双臂前吸气', exhale: '顶峰抗旋 2 秒期间缓慢呼气', rhythm: '一次动作一次呼吸，配合顶峰 2 秒的缓慢呼气' },
+      grip: '双手掌心相对握把手，拇指绕握；手腕中立，肘部微屈不锁死',
+      stance: '与肩同宽侧对器械，双脚平行；膝微屈，重心均匀，不做侧向蹬地'
+    }
+  };
+
+  ACTIONS.forEach(function (a) {
+    var g = GUIDE[a.id];
+    if (!g) return;
+    a.steps = g.steps;
+    a.breath = g.breath;
+    a.grip = g.grip;
+    a.stance = g.stance;
+  });
+
   /* ---------------- 状态 ---------------- */
   var state = { part: '全部', q: '', cur: ACTIONS[0].id };
   var PARTS = ['全部', '下肢', '上肢', '核心'];
@@ -307,6 +539,173 @@
     }
   }
 
+  /* ---------------- 全量动作库联动：退阶 / 进阶 / 同器械（不写死动作清单） ----------------
+     退阶与进阶都不在页面里写死动作名，而是按全量动作库现有字段
+     （target 目标肌群 + equip 器械难度档）动态计算：
+       退阶 = 同目标肌群、器械难度低于当前动作
+       进阶 = 同目标肌群、器械难度高于当前动作
+     全量库详情页通过 window.__LIB.rolesOfEx 反查同一套逻辑，形成双向联系。 */
+  var EQUIP_LEVEL = { '自重': 1, '弹力带': 1.6, '器械': 2, '绳索': 2.5, '哑铃': 3, '壶铃': 3, '杠铃': 4, '其他': 2.5 };
+  var TARGET_MAP = {
+    '股四头肌': 'quads', '臀大肌': 'glutes', '臀中肌': 'glutes', '腘绳肌': 'hamstrings',
+    '内收肌': 'adductors', '竖脊肌': 'spine', '核心': 'abs', '腹直肌': 'abs',
+    '腹斜肌': 'abs', '腹横肌': 'abs', '髂腰肌': 'abs',
+    '胸大肌': 'pectorals', '肱三头肌': 'triceps', '三角肌前束': 'delts', '后三角肌': 'delts',
+    '前锯肌': 'serratus anterior', '背阔肌': 'lats', '菱形肌': 'upper back',
+    '肱二头肌': 'biceps', '肱肌': 'biceps', '肱桡肌': 'forearms', '前臂': 'forearms',
+    '斜方肌': 'traps', '上斜方肌': 'traps', '肘肌': 'triceps'
+  };
+  var LINK_CACHE = {};
+
+  function exdb() {
+    return (window.__EXLIB && window.__EXLIB.db) ? window.__EXLIB.db() : null;
+  }
+  function equipCat(t) {
+    var s = String(t || '');
+    if (/哑铃/.test(s)) return '哑铃';
+    if (/壶铃/.test(s)) return '壶铃';
+    if (/杠铃|曲杆|六角杠/.test(s)) return '杠铃';
+    if (/绳索|龙门架|滑轮/.test(s)) return '绳索';
+    if (/弹力带/.test(s)) return '弹力带';
+    if (/单杠|自重|训练凳|地面/.test(s)) return '自重';
+    return '其他';
+  }
+  function lvlOf(cat) { return EQUIP_LEVEL[cat] || 2.5; }
+  function targetsOf(a) {
+    var out = [];
+    a.muscles.main.concat(a.muscles.sub || []).forEach(function (zh) {
+      var t = TARGET_MAP[zh];
+      if (t && out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+  function neighborsOf(a) {
+    if (LINK_CACHE[a.id]) return LINK_CACHE[a.id];
+    var res = { ready: false, cat: equipCat(a.equip), lvl: 0, reg: [], prog: [], same: [] };
+    res.lvl = lvlOf(res.cat);
+    var db = exdb();
+    if (!db) { return res; }
+    var ts = targetsOf(a);
+    var mainT = TARGET_MAP[a.muscles.main[0]] || '';
+    function score(x) {
+      var s = 0;
+      if (x.target === mainT) s += 2;
+      if (ts.indexOf(x.target) >= 0) s += 1;
+      (x.secondary || []).forEach(function (m) { if (ts.indexOf(m) >= 0) s += 0.5; });
+      return s;
+    }
+    var pool = db.map(function (x) {
+      return { id: x.id, name: x.zh || x.name, equip: (window.__EXLIB.equipOf ? window.__EXLIB.equipOf(x) : equipCat(x.equip)), lvl: lvlOf((window.__EXLIB.equipOf ? window.__EXLIB.equipOf(x) : equipCat(x.equip))), sc: score(x) };
+    }).filter(function (x) { return x.sc > 0; });
+
+    var lower = pool.filter(function (x) { return x.lvl < res.lvl; })
+      .sort(function (p, q) { return (q.lvl - p.lvl) || (q.sc - p.sc); });
+    var higher = pool.filter(function (x) { return x.lvl > res.lvl; })
+      .sort(function (p, q) { return (p.lvl - q.lvl) || (q.sc - p.sc); });
+    res.regExact = lower.length > 0;
+    res.progExact = higher.length > 0;
+    /* 边界情况兜底：自重动作没有更低器械档、杠铃动作没有更高档时，
+       退而取同目标肌群中器械档最接近的动作，避免出现空面板 */
+    if (!lower.length) lower = pool.filter(function (x) { return x.lvl <= res.lvl; }).sort(function (p, q) { return (q.sc - p.sc) || (p.lvl - q.lvl); });
+    if (!higher.length) higher = pool.filter(function (x) { return x.lvl >= res.lvl; }).sort(function (p, q) { return (q.sc - p.sc) || (p.lvl - q.lvl); });
+
+    var seen = {};
+    res.reg = lower.filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return true; }).slice(0, 4);
+    res.prog = higher.filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; return true; }).slice(0, 4);
+    /* 同器械动作：同一器械分类下的其它动作，用于器械双向关联 */
+    res.same = pool.filter(function (x) { return x.equip === res.cat; }).slice(0, 6);
+    res.ready = true;
+    LINK_CACHE[a.id] = res;
+    return res;
+  }
+  function rolesOfEx(dbId) {
+    var out = [];
+    if (!exdb()) return out;
+    ACTIONS.forEach(function (a) {
+      var n = neighborsOf(a);
+      if (!n.ready) return;
+      if (n.reg.some(function (x) { return x.id === dbId; })) out.push({ pro: a, role: n.regExact ? '退阶' : '同档' });
+      else if (n.prog.some(function (x) { return x.id === dbId; })) out.push({ pro: a, role: n.progExact ? '进阶' : '同档' });
+    });
+    return out;
+  }
+  function clearLinkCache() { LINK_CACHE = {}; }
+
+  function chipEl(text, sub, onclick) {
+    var s = document.createElement('span');
+    s.className = 'lk-chip';
+    s.innerHTML = '<b>' + text + '</b>' + (sub ? '<i>' + sub + '</i>' : '');
+    if (onclick) s.addEventListener('click', onclick);
+    return s;
+  }
+  /* 只刷新「退阶/进阶」「同器械」两个联动分区，供全量库数据就绪后回填 */
+  function renderLinks(a) {
+    a = a || byId(state.cur);
+    var n = neighborsOf(a);
+    var pg = $('#d-prog');
+    if (pg) {
+      pg.innerHTML = '';
+      if (!n.ready) {
+        pg.innerHTML = '<p class="lk-wait">全量动作库加载中，稍后自动补齐退阶 / 进阶…</p>';
+      } else {
+        [['退阶', 'reg', 'regExact', '器械降档 · 更容易完成', '同档备选', '全量库无更低器械档，列同目标肌群备选'],
+         ['进阶', 'prog', 'progExact', '器械升档 · 增加难度', '同档加强', '已是最高器械档，进阶靠加重 / 加组 / 降速']].forEach(function (cfg) {
+          var item = n[cfg[1]];
+          var exact = n[cfg[2]];
+          var row = document.createElement('div');
+          row.className = 'lk-row';
+          var h = document.createElement('div');
+          h.className = 'lk-h';
+          h.innerHTML = '<em>' + (exact ? cfg[0] : cfg[4]) + '</em><span>' + (exact ? cfg[3] : cfg[5]) + '</span>';
+          row.appendChild(h);
+          var box = document.createElement('div');
+          box.className = 'lk-chips';
+          if (!item.length) {
+            box.innerHTML = '<span class="lk-none">全量库中暂无同目标肌群的动作</span>';
+          } else {
+            item.forEach(function (x) {
+              box.appendChild(chipEl(x.name, x.equip, function () {
+                if (window.__EXLIB && window.__EXLIB.open) window.__EXLIB.open(x.id);
+              }));
+            });
+          }
+          row.appendChild(box);
+          pg.appendChild(row);
+        });
+      }
+    }
+    var eq = $('#d-equip');
+    if (eq) {
+      eq.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'lk-h';
+      head.innerHTML = '<em>' + n.cat + '</em><span>与当前动作同器械的全量库动作</span>';
+      eq.appendChild(head);
+      var box2 = document.createElement('div');
+      box2.className = 'lk-chips';
+      if (!n.ready) {
+        box2.innerHTML = '<span class="lk-none">全量动作库加载中…</span>';
+      } else if (!n.same.length) {
+        box2.innerHTML = '<span class="lk-none">同器械暂无关联动作</span>';
+      } else {
+        n.same.forEach(function (x) {
+          box2.appendChild(chipEl(x.name, '', function () {
+            if (window.__EXLIB && window.__EXLIB.open) window.__EXLIB.open(x.id);
+          }));
+        });
+      }
+      eq.appendChild(box2);
+      if (n.ready && window.__EXLIB && window.__EXLIB.filterEquip) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lk-more';
+        btn.textContent = '在全量库中筛选「' + n.cat + '」→';
+        btn.addEventListener('click', function () { window.__EXLIB.filterEquip(n.cat); });
+        eq.appendChild(btn);
+      }
+    }
+  }
+
   function renderDetail(id) {
     var a = byId(id);
     $('#d-name').textContent = a.name;
@@ -354,6 +753,49 @@
       ft.appendChild(li);
     });
 
+    /* 动作步骤：准备 / 发力 / 结束 */
+    var st = $('#d-steps');
+    if (st) {
+      st.innerHTML = '';
+      var stDef = [['prep', '准备'], ['go', '发力'], ['end', '结束']];
+      stDef.forEach(function (kv) {
+        var arr = (a.steps && a.steps[kv[0]]) || [];
+        var blk = document.createElement('div');
+        blk.className = 'step-blk step-' + kv[0];
+        var h = document.createElement('div');
+        h.className = 'step-h';
+        h.innerHTML = '<em>' + kv[1] + '</em><span>' + arr.length + ' 步</span>';
+        blk.appendChild(h);
+        var ol = document.createElement('ol');
+        arr.forEach(function (t) {
+          var li = document.createElement('li');
+          li.textContent = t;
+          ol.appendChild(li);
+        });
+        blk.appendChild(ol);
+        st.appendChild(blk);
+      });
+    }
+
+    /* 呼吸节奏 · 握距 · 站距 */
+    var gp = $('#d-grip');
+    if (gp) {
+      gp.innerHTML = '';
+      var rows = [
+        ['握距 / 握法', a.grip],
+        ['站距 / 站位', a.stance],
+        ['吸气时机', a.breath && a.breath.inhale],
+        ['呼气时机', a.breath && a.breath.exhale],
+        ['呼吸节奏', a.breath && a.breath.rhythm]
+      ];
+      rows.forEach(function (kv) {
+        if (!kv[1]) return;
+        var d = document.createElement('div');
+        d.innerHTML = '<span>' + kv[0] + '</span><b>' + kv[1] + '</b>';
+        gp.appendChild(d);
+      });
+    }
+
     var rx = $('#d-rx');
     rx.innerHTML = '';
     [['组数次数', a.rx.sets], ['负荷', a.rx.load], ['强度', a.rx.rpe], ['间歇', a.rx.rest]]
@@ -372,8 +814,49 @@
       al.appendChild(s);
     });
 
+    /* 退阶 / 进阶 / 同器械联动（依赖全量动作库，未就绪时显示占位） */
+    renderLinks(a);
+
+    /* 禁忌人群与常见风险（文案取自 FT_SAFETY，不在页面写死） */
+    renderSafety(a);
+
     /* 填充真人示范视频（独立于 3D） */
-    updateVideo(id);
+    syncVideo(a);
+  }
+
+  /* 动作级安全信息：FT_SAFETY.ex(id) → 禁忌 / 风险；FT_SAFETY.eq(器械) → 器械风险 */
+  function renderSafety(a) {
+    var box = $('#d-safety');
+    if (!box) return;
+    var S = window.FT_SAFETY;
+    box.innerHTML = '';
+    if (!S) { box.innerHTML = '<div class="sf-empty">安全文案数据源未加载</div>'; return; }
+    var info = (a && S.ex(a.id)) || null;
+    function row(label, txt, cls) {
+      if (!txt) return;
+      var d = document.createElement('div');
+      d.className = 'sf-row' + (cls ? ' ' + cls : '');
+      d.innerHTML = '<b>' + label + '</b><p>' + txt + '</p>';
+      box.appendChild(d);
+    }
+    if (info) {
+      row('禁忌人群', info.taboo, 'sf-taboo');
+      row('常见风险', info.risk, 'sf-risk');
+    } else {
+      var d0 = document.createElement('div');
+      d0.className = 'sf-empty';
+      d0.textContent = '该动作暂无单独安全条目';
+      box.appendChild(d0);
+    }
+    var eqTxt = (a && a.equip) ? a.equip : '';
+    if (eqTxt) {
+      /* equip 是组合文案（如「杠铃 · 深蹲架」），按安全库器械键逐项匹配 */
+      Object.keys(S.EQ || {}).forEach(function (k) {
+        if (eqTxt.indexOf(k) >= 0) row('器械风险 · ' + k, S.EQ[k], 'sf-eq');
+      });
+    }
+    var note = $('#d-safety-note');
+    if (note) note.textContent = (S.DISCLAIM && S.DISCLAIM.exercise) || '';
   }
 
   function select(id) {
@@ -383,28 +866,93 @@
     if (window.__setAction) window.__setAction(byId(id));
   }
 
-  /* ---------------- 真人示范视频（独立于 3D，直接内嵌播放） ---------------- */
-  function updateVideo(id) {
-    var v = VIDEOS[id];
+  /* ---------------- 真人示范视频：本地动图优先，在线 mp4 手动点播 ---------------- */
+  function syncVideo(a) {
+    a = a || {};
+    var v = VIDEOS[a.id];
+    var gif = LOCAL_GIF[a.id];
     var vp = document.getElementById('vp-title');
     var va = document.getElementById('vp-author');
     var vl = document.getElementById('vp-link');
     var vv = document.getElementById('demo-video');
+    var gi = document.getElementById('demo-gif');
+    var pb = document.getElementById('vp-playmp4');
+    var gcr = document.getElementById('gif-credit');
+    var gct = document.getElementById('gif-credit-text');
+    var gcl = document.getElementById('gif-credit-link');
+    var lic = document.getElementById('vp-license');
+    if (!vp || !va || !vl) return;
+
+    /* 动图来源标注：Gymvisual 仅为版权出处，不作授权声明 */
+    if (gcr) gcr.style.display = gif ? '' : 'none';
+    if (gct) gct.textContent = '© Gym visual';
+    if (gcl) { gcl.href = 'https://gymvisual.com/'; gcl.textContent = 'gymvisual.com ↗'; }
+
+    /* 本地动图为主演示：即时可见、离线可用；改用可控帧率播放器（可调速 / 逐帧） */
+    if (window.GifPlayer) {
+      if (gif) window.GifPlayer.show(gif);
+      else window.GifPlayer.hide();
+    } else if (gi) {
+      if (gif) { if (gi.getAttribute('src') !== gif) gi.src = gif; gi.style.display = ''; }
+      else gi.style.display = 'none';
+    }
+    /* 在线 mp4 默认不加载（外网 4K 直链易长期 readyState=0 黑屏），改为手动点播 */
+    if (vv) {
+      vv.removeAttribute('src');
+      vv.style.display = 'none';
+      if (v && v.mp4) vv.dataset.mp4 = v.mp4; else delete vv.dataset.mp4;
+      try { vv.load(); } catch (e) {}
+    }
+    if (pb) {
+      pb.style.display = v && v.mp4 ? '' : 'none';
+      pb.onclick = function () {
+        var m = vv && vv.dataset.mp4;
+        if (!m) return;
+        /* 先在本地动图继续播放，等 mp4 真正出画面再切换，避免外网卡住变黑屏 */
+        pb.textContent = '在线视频加载中…';
+        var watchdog = setTimeout(function () {
+          if (vv.readyState === 0) {
+            pb.textContent = '在线视频加载超时（外网受限），继续播放本地动图';
+            vv.style.display = 'none';
+            try { vv.removeAttribute('src'); vv.load(); } catch (e) {}
+            if (window.GifPlayer && gif) window.GifPlayer.show(gif);
+          }
+        }, 9000);
+        vv.onloadeddata = function () {
+          clearTimeout(watchdog);
+          pb.textContent = '已切换为在线视频';
+          vv.style.display = '';
+          if (window.GifPlayer) window.GifPlayer.hide();
+          if (gi) gi.style.display = 'none';
+        };
+        vv.onerror = function () {
+          clearTimeout(watchdog);
+          pb.textContent = '在线视频加载失败（外网受限），继续播放本地动图';
+          vv.style.display = 'none';
+          if (window.GifPlayer && gif) window.GifPlayer.show(gif);
+        };
+        vv.src = m;
+        try { vv.load(); } catch (e) {}
+        var pr = vv.play(); if (pr && pr.catch) pr.catch(function () {});
+      };
+    }
+
     if (v) {
-      if (vp) vp.textContent = v.title;
-      if (va) va.textContent = '示范作者：' + v.author;
-      if (vl) vl.href = v.url;
-      if (vv && vv.getAttribute('src') !== v.mp4) {
-        vv.src = v.mp4;
-        vv.load();
-      }
+      vp.textContent = v.title;
+      va.textContent = '动作示意：本地动图 · 离线可播　|　在线高清作者：' + v.author;
+      vl.href = v.url;
+      vl.textContent = '在 Pexels 观看原视频 ↗';
+      if (lic) lic.style.display = '';
     } else {
-      if (vp) vp.textContent = '暂无视频示范';
-      if (va) va.textContent = '';
-      if (vl) vl.href = '#';
-      if (vv) { vv.removeAttribute('src'); vv.load(); }
+      vp.textContent = gif ? '本地动作示意' : '暂无视频示范';
+      va.textContent = gif ? '本地动图 · 离线可播' : '';
+      vl.href = '#';
+      vl.textContent = '';
+      if (lic) lic.style.display = 'none';
     }
   }
+  /* 供 3D 舞台模块复用，保证全站只有一套视频同步逻辑 */
+  window.__VIDEO_SYNC = syncVideo;
 
   /* ---------------- 搜索 ---------------- */
   function bindSearch() {
@@ -415,7 +963,7 @@
     });
   }
 
-  /* ---------------- 真人示范视频（Pexels · CC0 免费可商用） ---------------- */
+  /* ---------------- 真人示范视频（Pexels 素材 · 遵循 Pexels License，非授权声明） ---------------- */
   var VIDEOS = {
     squat:      { mp4: 'https://videos.pexels.com/video-files/35585587/15079495_1080_1920_30fps.mp4', url: 'https://www.pexels.com/video/man-performing-squats-at-a-modern-gym-35585587/', title: '杠铃深蹲示范', author: 'khezez | خزاز' },
     hinge:      { mp4: 'https://videos.pexels.com/video-files/9778003/9778003-uhd_3840_2160_25fps.mp4', url: 'https://www.pexels.com/video/young-man-lifting-bar-in-deadlift-9778003/', title: '罗马尼亚硬拉示范', author: 'Kakhraman Nazarov' },
@@ -431,16 +979,43 @@
     antirotate: { mp4: 'https://videos.pexels.com/video-files/6296482/6296482-hd_1920_1080_25fps.mp4', url: 'https://www.pexels.com/video/a-man-working-out-using-resistance-band-on-a-gym-6296482/', title: '抗旋推（阻力带核心）示范', author: 'Pavel Danilyuk' }
   };
 
+  /* 本地动作示意动图：随站点已内置 1324 个动作动画 WebP，作为主演示源，不依赖外网 */
+  var LOCAL_GIF = {
+    squat:      'static/exercises/videos/0043-qXTaZnJ.webp',
+    hinge:      'static/exercises/videos/0085-wQ2c4XD.webp',
+    lunge:      'static/exercises/videos/0054-t8iSghb.webp',
+    bench:      'static/exercises/videos/0025-EIeI8Vf.webp',
+    ohp:        'static/exercises/videos/1457-Kyd9Rz5.webp',
+    pushdown:   'static/exercises/videos/0201-3ZflifB.webp',
+    pullup:     'static/exercises/videos/0652-lBDjFxJ.webp',
+    row:        'static/exercises/videos/0027-eZyBC3j.webp',
+    curl:       'static/exercises/videos/0031-25GPyDY.webp',
+    carry:      'static/exercises/videos/2133-qPEzJjA.webp',
+    hangraise:  'static/exercises/videos/0472-I3tsCnC.webp',
+    antirotate: 'static/exercises/videos/0979-9pa4H5m.webp'
+  };
+
   window.__LIB = {
-    ACTIONS: ACTIONS, VIDEOS: VIDEOS, state: state, byId: byId,
+    ACTIONS: ACTIONS, VIDEOS: VIDEOS, LOCAL_GIF: LOCAL_GIF, state: state, byId: byId,
     render: function () {
       renderChips();
       renderList();
       renderDetail(state.cur);
     },
     bindSearch: bindSearch,
-    select: select
+    select: select,
+    equipCat: equipCat,
+    neighborsOf: neighborsOf,
+    rolesOfEx: rolesOfEx,
+    renderLinks: renderLinks,
+    clearLinkCache: clearLinkCache
   };
+
+  /* 全量动作库加载完成后回填退阶 / 进阶与同器械联动 */
+  document.addEventListener('ft:exdb', function () {
+    clearLinkCache();
+    try { renderLinks(byId(state.cur)); } catch (e) { }
+  });
 
   /* 自执行初始化：不再依赖 3D 的 boot()，列表/详情/视频直接渲染 */
   try {
@@ -496,17 +1071,17 @@
     g.fillStyle = top; g.fillRect(0, 0, S, S / 2);
     var bot = g.createLinearGradient(0, S / 2, 0, S);
     bot.addColorStop(0, '#0a1a22');
-    bot.addColorStop(1, '#05080F');
+    bot.addColorStop(1, '#060608');
     g.fillStyle = bot; g.fillRect(0, S / 2, S, S / 2);
     var cyan = g.createRadialGradient(S * 0.28, S * 0.18, 0, S * 0.28, S * 0.18, S * 0.26);
-    cyan.addColorStop(0, 'rgba(0,229,255,0.85)');
-    cyan.addColorStop(1, 'rgba(0,229,255,0)');
+    cyan.addColorStop(0, 'rgba(43,240,178,0.85)');
+    cyan.addColorStop(1, 'rgba(43,240,178,0)');
     g.fillStyle = cyan; g.fillRect(0, 0, S, S);
     var green = g.createRadialGradient(S * 0.76, S * 0.72, 0, S * 0.76, S * 0.72, S * 0.24);
-    green.addColorStop(0, 'rgba(124,255,61,0.55)');
-    green.addColorStop(1, 'rgba(124,255,61,0)');
+    green.addColorStop(0, 'rgba(107,255,208,0.55)');
+    green.addColorStop(1, 'rgba(107,255,208,0)');
     g.fillStyle = green; g.fillRect(0, 0, S, S);
-    g.fillStyle = 'rgba(210,245,255,0.35)';
+    g.fillStyle = 'rgba(214,246,234,0.35)';
     g.fillRect(0, S * 0.47, S, S * 0.02);
     var tex = new THREE.CanvasTexture(c);
     tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -621,8 +1196,8 @@
     c.width = c.height = 128;
     var g = c.getContext('2d');
     var rad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-    rad.addColorStop(0, 'rgba(0,229,255,.55)');
-    rad.addColorStop(0.5, 'rgba(0,140,190,.16)');
+    rad.addColorStop(0, 'rgba(43,240,178,.55)');
+    rad.addColorStop(0.5, 'rgba(35,170,140,.16)');
     rad.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = rad;
     g.fillRect(0, 0, 128, 128);
@@ -674,12 +1249,12 @@
     var g = c.getContext('2d');
     g.clearRect(0, 0, 1024, 256);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.shadowColor = '#00E5FF'; g.shadowBlur = 32;
+    g.shadowColor = '#2BF0B4'; g.shadowBlur = 32;
     g.fillStyle = 'rgba(235,252,255,.92)';
     g.font = '800 94px "Arial Black","Microsoft YaHei",sans-serif';
     g.fillText('FIT-TWIN', 512, 104);
     g.shadowBlur = 12;
-    g.fillStyle = 'rgba(124,255,61,.68)';
+    g.fillStyle = 'rgba(107,255,208,.68)';
     g.font = '500 24px "Consolas",monospace';
     g.fillText('3D FITNESS REEL  ·  MUSCLE / MOTION', 512, 178);
     var logoTex = new THREE.CanvasTexture(c);
@@ -2354,26 +2929,7 @@
 
   /* ---------------- 真人示范视频：同步/切换 ---------------- */
   function updateVideo(a) {
-    var v = LIB.VIDEOS[a.id];
-    var vp = document.getElementById('vp-title');
-    var va = document.getElementById('vp-author');
-    var vl = document.getElementById('vp-link');
-    var vv = document.getElementById('demo-video');
-    if (!vp || !va || !vl) return;
-    if (v) {
-      vp.textContent = v.title;
-      va.textContent = '示范作者：' + v.author;
-      vl.href = v.url;
-      if (vv && vv.getAttribute('src') !== v.mp4) {
-        vv.src = v.mp4;
-        vv.load();
-      }
-    } else {
-      vp.textContent = '暂无视频示范';
-      va.textContent = '';
-      vl.href = '#';
-      if (vv) { vv.removeAttribute('src'); vv.load(); }
-    }
+    if (window.__VIDEO_SYNC) window.__VIDEO_SYNC(a);
   }
 
   function setView(mode) {
@@ -2383,11 +2939,13 @@
     if (mode === 'video') {
       pane.hidden = false;
       canvas.style.display = 'none';
+      document.getElementById('stage').classList.add('vmode');
       btn.textContent = '3D 示范';
       btn.classList.add('on');
     } else {
       pane.hidden = true;
       canvas.style.display = '';
+      document.getElementById('stage').classList.remove('vmode');
       btn.textContent = '真人示范';
       btn.classList.remove('on');
       S.resize();
@@ -2899,7 +3457,7 @@
         if (toVideo && currentA) {
           var v = LIB.VIDEOS[currentA.id];
           var pv = document.getElementById('vp-hint');
-          if (pv) pv.innerHTML = '视频版权：<a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels（免费可商用，无需署名）</a> · 作者：' + (v ? v.author : '—');
+          if (pv) pv.innerHTML = '视频版权：<a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels（素材遵循 Pexels License）</a> · 作者：' + (v ? v.author : '—');
         }
       });
     }

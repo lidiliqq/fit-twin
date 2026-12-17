@@ -4,14 +4,14 @@
   /* 个人版：只保留「自己练」真正用得上的模块 */
   var VIEWS = {
     dashboard:{ t: '总览',       s: '今日训练 · 身体恢复 · 快捷入口',        css: ['v2.css', 'personal.css', 'dashboard.css'], js: ['personal.js', 'dashboard.js'] },
-    home:     { t: '今日训练',   s: '今天练什么 · 逐组打勾 · 结束保存',      css: ['v2.css', 'personal.css'], js: ['personal.js', 'home.js'] },
-    library:  { t: '动作手册',   s: '3D 标准示范 + 1324 个动作全量库',        css: ['library.css', 'exercises.css'], js: ['personal.js', 'library.js', 'exercises.js'] },
+    home:     { t: '今日训练',   s: '今天练什么 · 逐组打勾 · 结束保存',      css: ['v2.css', 'personal.css'], js: ['safety.js', 'personal.js', 'ai-llm.js', 'ai-plan.js', 'home.js'] },
+    library:  { t: '动作手册',   s: '3D 标准示范 + 1324 个动作全量库',        css: ['library.css', 'exercises.css'], js: ['safety.js', 'personal.js', 'gifplayer.js', 'library.js', 'exercises.js'] },
     muscle:   { t: '肌肉图谱',   s: '点击肌群 · 查看状态与训练计划',          css: ['musclemap.css'],          js: ['musclemap.js'] },
     log:      { t: '训练记录',   s: '按天回看 · 补录与修改',                 css: ['v2.css', 'personal.css'], js: ['personal.js', 'log.js'] },
     progress: { t: '力量进度',   s: 'e1RM 曲线 · PR · 部位分布',             css: ['v2.css', 'personal.css'], js: ['personal.js', 'progress.js'] },
-    body:     { t: '身体数据',   s: '体重体脂 · 围度 · 恢复状态',             css: ['v2.css'],                 js: ['personal.js', 'body.js'] },
-    ai:       { t: 'AI 教练',    s: '基于我的真实训练数据给建议',             css: ['v2.css'],                 js: ['personal.js', 'ai-llm.js', 'ai.js'] },
-    stage:    { t: '3D 训练室',  s: '我的训练空间 · 3D 实时视图',              css: ['style.css'],              js: ['app.js'] }
+    body:     { t: '身体数据',   s: '体重体脂 · 围度 · 恢复状态',             css: ['v2.css'],                 js: ['safety.js', 'personal.js', 'body.js'] },
+    ai:       { t: 'AI 教练',    s: '基于我的真实训练数据给建议',             css: ['v2.css'],                 js: ['safety.js', 'personal.js', 'ai-llm.js', 'coach-next.js', 'ai.js'] },
+    stage:    { t: '3D 训练室',  s: '我的训练空间 · 3D 实时视图',              css: ['style.css'],              js: ['safety.js', 'personal.js', 'muscle-link.js', 'holo.js', 'app.js'] }
   };
   var KEY = 'fittwin_shell_route', FOLD = 'fittwin_shell_fold';
 
@@ -43,10 +43,14 @@
 
   var view = document.getElementById('sh-view');
   var shell = document.getElementById('sh-shell');
+  /* 静态资源版本戳：JS/CSS 改动后改这里，避免浏览器读到旧缓存 */
+  var BUILD = '20261213i';
   var bTitle = document.getElementById('sh-btitle'), bSub = document.getElementById('sh-bsub');
   var fPage = document.getElementById('sh-fpage');
   var links = [].slice.call(document.querySelectorAll('#sh-menu a'));
   var cur = null;
+  var grpData = document.getElementById('grp-data');
+  var grpToggle = document.getElementById('grp-data-toggle');
 
   function applyCss(list) {
     Object.keys(VIEWS).forEach(function () {});
@@ -70,7 +74,7 @@
   function runScripts(list, i, done) {
     if (i >= list.length) { done(); return; }
     var s = document.createElement('script');
-    s.src = 'static/js/' + list[i];
+    s.src = 'static/js/' + list[i] + '?v=' + BUILD;
     s.async = false;
     s.onload = s.onerror = function () { runScripts(list, i + 1, done); };
     document.body.appendChild(s);
@@ -79,6 +83,7 @@
   function mount(name) {
     var v = VIEWS[name];
     teardown();
+    try { view.dataset.page = name; } catch (e) {}
     applyCss(v.css);
     var t = document.getElementById('tpl-' + name);
     var ld = document.getElementById('sh-loading');
@@ -93,6 +98,20 @@
       fixSize();
       setTimeout(fixSize, 120);
       setTimeout(fixSize, 400);
+      /* 跨模块联动：肌肉图谱/3D器械点动作后，动作手册进入时自动定位该动作 */
+      if (name === 'library') {
+        try {
+          var fg = JSON.parse(sessionStorage.getItem('fittwin_lib_focus') || 'null');
+          if (fg && fg.id) {
+            sessionStorage.removeItem('fittwin_lib_focus');
+            setTimeout(function () {
+              var done = false;
+              if (window.__EXLIB && window.__EXLIB.open) { try { window.__EXLIB.open(fg.id); done = true; } catch (e) {} }
+              if (!done && window.__EXLIB && window.__EXLIB.select) { try { window.__EXLIB.select(fg.id); } catch (e) {} }
+            }, 260);
+          }
+        } catch (e) {}
+      }
     });
   }
 
@@ -103,7 +122,10 @@
     var v = VIEWS[name];
     links.forEach(function (a) { a.classList.toggle('on', a.dataset.page === name); });
     bTitle.textContent = v.t; bSub.textContent = v.s; fPage.textContent = v.t;
-    document.title = '我的训练台 · ' + v.t;
+    /* 站点名取「站点设置」配置（site.js 暴露 window.FT_BRAND），无配置时回落默认「我的训练台」 */
+    document.title = (window.FT_BRAND ? window.FT_BRAND() : '我的训练台') + ' · ' + v.t;
+    /* 进入「我的数据」分组页面时自动展开该组 */
+    if (grpData && ['log', 'progress', 'body'].indexOf(name) >= 0) grpData.classList.add('open');
     mount(name);
     try { localStorage.setItem(KEY, name); } catch (e) {}
     if (push && location.hash !== '#' + name) location.hash = name;
@@ -127,6 +149,28 @@
     fixSize();
   };
   try { if (localStorage.getItem(FOLD) === '1') shell.classList.add('fold'); } catch (e) {}
+
+  /* 我的数据分组折叠：默认收起，点击展开/收起（记忆状态） */
+  var DATA_FOLD_KEY = 'fittwin_shell_data_fold';
+  function dataFold(open) {
+    if (grpData) grpData.classList.toggle('open', !!open);
+    if (grpToggle) {
+      var caret = grpToggle.querySelector('.caret');
+      if (caret) caret.textContent = open ? '▾' : '▸';
+    }
+    try { localStorage.setItem(DATA_FOLD_KEY, open ? '1' : '0'); } catch (e) {}
+  }
+  if (grpToggle) {
+    grpToggle.onclick = function () {
+      dataFold(!grpData.classList.contains('open'));
+    };
+    try {
+      var df = localStorage.getItem(DATA_FOLD_KEY);
+      /* 默认收起；若当前正在访问某个数据页，则自动展开 */
+      var isDataPage = cur && ['log', 'progress', 'body'].indexOf(cur) >= 0;
+      dataFold(df === '1' || isDataPage);
+    } catch (e) { dataFold(false); }
+  }
 
   /* 登录功能已移除：不再显示「退出登录」按钮 */
 

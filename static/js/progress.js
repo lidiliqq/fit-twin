@@ -7,7 +7,7 @@
   var P = window.FT_P;
   if (!P) return;
 
-  var CY = '#00E5FF', LM = '#7CFF3D', OR = '#FF6B3D', DIM = '#7D93AB', PU = '#9B8BFF';
+  var CY = '#2BF0B4', LM = '#6BFFD0', OR = '#FF6B3D', DIM = '#8B9095', PU = '#F2A15C';
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   var charts = {};
@@ -24,7 +24,7 @@
       splitLine: { lineStyle: { color: 'rgba(255,255,255,.05)' } }
     }, extra || {});
   }
-  var TIP = { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(0,229,255,.3)', textStyle: { color: '#E8F4FF', fontSize: 11 } };
+  var TIP = { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(43,240,178,.3)', textStyle: { color: '#F0F2F2', fontSize: 11 } };
 
   var curEx = 'squat', curPart = '全部';
 
@@ -53,7 +53,7 @@
     $('p-exlist').innerHTML = list.map(function (a) {
       var pr = P.prOf(a.id);
       var n = P.historyOf(a.id).length;
-      return '<a data-ex="' + a.id + '" style="' + (a.id === curEx ? 'border-color:' + CY + ';background:rgba(0,229,255,.1)' : '') + '">' +
+      return '<a data-ex="' + a.id + '" style="' + (a.id === curEx ? 'border-color:' + CY + ';background:rgba(43,240,178,.1)' : '') + '">' +
         esc(a.name) + '<span>' + (pr.w ? 'PR ' + pr.w + 'kg · ' + n + ' 次' : '未记录') + '</span></a>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#p-exlist a'), function (el) {
@@ -89,13 +89,13 @@
       series: [
         {
           name: '容量', type: 'bar', yAxisIndex: 1, barWidth: '46%', data: vols,
-          itemStyle: { color: 'rgba(0,229,255,.16)', borderRadius: [3, 3, 0, 0] }, z: 1
+          itemStyle: { color: 'rgba(43,240,178,.16)', borderRadius: [3, 3, 0, 0] }, z: 1
         },
         {
           name: 'e1RM 估算', type: 'line', smooth: true, symbolSize: 6, data: e1s, z: 3,
           lineStyle: { width: 2.4, color: LM }, itemStyle: { color: LM },
-          areaStyle: { color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(124,255,61,.24)' }, { offset: 1, color: 'rgba(124,255,61,0)' }]) },
-          markLine: { silent: true, symbol: 'none', label: { color: DIM, fontSize: 9, formatter: '最高 {c}' }, lineStyle: { color: 'rgba(124,255,61,.35)', type: 'dashed' }, data: [{ type: 'max' }] }
+          areaStyle: { color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(107,255,208,.24)' }, { offset: 1, color: 'rgba(107,255,208,0)' }]) },
+          markLine: { silent: true, symbol: 'none', label: { color: DIM, fontSize: 9, formatter: '最高 {c}' }, lineStyle: { color: 'rgba(107,255,208,.35)', type: 'dashed' }, data: [{ type: 'max' }] }
         },
         {
           name: '最大重量', type: 'line', smooth: true, symbolSize: 4, data: tops, z: 2,
@@ -118,7 +118,7 @@
         type: 'bar', data: w.map(function (x) { return x.vol; }), barWidth: '54%',
         itemStyle: {
           borderRadius: [4, 4, 0, 0],
-          color: function (p) { return p.dataIndex === w.length - 1 ? LM : 'rgba(0,229,255,.55)'; }
+          color: function (p) { return p.dataIndex === w.length - 1 ? LM : 'rgba(43,240,178,.55)'; }
         },
         label: { show: true, position: 'top', color: DIM, fontSize: 9, formatter: function (p) { return p.value >= 1000 ? (p.value / 1000).toFixed(1) + 't' : p.value; } }
       }]
@@ -147,23 +147,83 @@
     });
   }
 
-  /* ---------- PR 榜 ---------- */
-  function drawPR() {
-    var list = P.allPR();
-    $('p-prlist').innerHTML = list.length ? list.map(function (x) {
-      return '<div class="pr-row" data-ex="' + x.id + '">' +
-        '<span>' + esc(x.name) + '</span>' +
-        '<span class="pv">' + (x.top ? x.top.w + '×' + x.top.r : x.w + 'kg') + '</span>' +
-        '<span class="pd">e1RM ' + x.e1rm + '</span></div>';
-    }).join('') : '<div class="hint" style="border:none;margin:0"><p>还没有 PR，练一次就有了。</p>' +
-      '<p style="margin-top:10px"><a href="#home" style="color:#00E5FF;text-decoration:none;font-size:12.5px">去今日训练 →</a></p></div>';
-    Array.prototype.forEach.call(document.querySelectorAll('#p-prlist .pr-row'), function (el) {
+  /* ---------- PR 榜：力量 PR 与容量 PR 分榜 ---------- */
+  /* 跳转到训练记录对应日期：用 sessionStorage 传参，log.js 渲染后展开并高亮当天 */
+  function gotoLog(date, ex) {
+    if (!date) return;
+    try {
+      sessionStorage.setItem('fittwin_log_focus', JSON.stringify({ date: date, ex: ex || '', ts: Date.now() }));
+    } catch (e) {}
+    location.hash = 'log';
+  }
+
+  function prEmpty(box, txt) {
+    box.innerHTML = '<div class="hint" style="border:none;margin:0"><p>' + txt + '</p>' +
+      '<p style="margin-top:10px"><a href="#home" style="color:#2BF0B4;text-decoration:none;font-size:12.5px">去今日训练 →</a></p></div>';
+  }
+
+  /* 单条 PR：类型标签 + 数值（带单位）+ 达成日期 + 跳转训练记录入口 */
+  function prRow(o) {
+    var isStrength = o.type === 'strength';
+    var val = isStrength
+      ? (o.value ? o.value + '<em>kg' + (o.reps ? ' × ' + o.reps + '</em>' : '</em>') : '—')
+      : (o.value ? Number(o.value).toLocaleString() + '<em>kg</em>' : '—');
+    var sub = isStrength
+      ? (o.reps ? '单组 ' + o.value + 'kg × ' + o.reps + ' 次' : '单组最大重量')
+      : (o.sets ? o.sets + ' 组 · 共 ' + o.reps + ' 次' : '单次训练容量');
+    var dateTxt = o.date ? String(o.date) : '—';
+    var body = '<div class="pr-row" data-ex="' + o.id + '">' +
+      '<span class="pr-nm">' + esc(o.name) +
+        '<i class="pr-ty ' + (isStrength ? 's' : 'v') + '">' + (isStrength ? '力量 PR' : '容量 PR') + '</i>' +
+        '<i class="pr-part">' + esc(o.part || '') + '</i>' +
+        '<em class="pr-sub">' + sub + '</em></span>' +
+      '<span class="pv">' + val + '</span>' +
+      '<span class="pd" title="达成日期">' + esc(dateTxt) + '</span>' +
+      (o.date ? '<button class="pr-go" type="button" data-go="' + o.id + '" data-date="' + o.date + '" ' +
+        'title="跳到训练记录 ' + o.date + '">记录 →</button>' : '<span class="pr-go off">—</span>') +
+      '</div>';
+    return body;
+  }
+
+  function bindPRRows(boxSel) {
+    Array.prototype.forEach.call(document.querySelectorAll(boxSel + ' .pr-row'), function (el) {
       el.style.cursor = 'pointer';
-      el.onclick = function () {
+      el.onclick = function (ev) {
+        var go = ev.target && ev.target.closest ? ev.target.closest('.pr-go') : null;
+        if (go && go.getAttribute('data-date')) {
+          ev.stopPropagation();
+          gotoLog(go.getAttribute('data-date'), go.getAttribute('data-go'));
+          return;
+        }
         curEx = el.getAttribute('data-ex'); curPart = '全部';
         renderPicker(); drawMain(); drawDetail();
       };
     });
+  }
+
+  function drawPR() {
+    /* 力量 PR：单组最大重量 */
+    var sList = P.strengthPR ? P.strengthPR() : P.allPR();
+    var sBox = $('p-prlist');
+    if (!sList.length) prEmpty(sBox, '还没有力量 PR，练一次就有了。');
+    else {
+      sBox.innerHTML = sList.map(function (x) {
+        return prRow({ type: 'strength', id: x.id, name: x.name, part: x.part, value: x.w, reps: x.wReps, date: x.wDate || x.date });
+      }).join('');
+      bindPRRows('#p-prlist');
+    }
+
+    /* 容量 PR：单次训练单动作容量 */
+    var vList = P.volumePR ? P.volumePR() : [];
+    var vBox = $('p-vprlist');
+    if (!vBox) return;
+    if (!vList.length) prEmpty(vBox, '还没有容量 PR（需要至少一次带重量的训练记录）。');
+    else {
+      vBox.innerHTML = vList.map(function (x) {
+        return prRow({ type: 'volume', id: x.id, name: x.name, part: x.part, value: x.vol, sets: x.volSets, reps: x.volReps, date: x.volDate });
+      }).join('');
+      bindPRRows('#p-vprlist');
+    }
   }
 
   /* ---------- 明细表 ---------- */
@@ -187,6 +247,32 @@
   function renderAll() {
     kpis(); renderPicker(); drawMain(); drawWeek(); drawPart(); drawPR(); drawDetail();
   }
+
+  /* 折叠：把「选择动作」「PR 榜」两个面板做成可收起，默认展开，用户点的状态记在本地 */
+  function makeCollapsible(bodyId, key) {
+    var body = $(bodyId);
+    if (!body || !body.closest) return;
+    var panel = body.closest('.panel');
+    if (!panel) return;
+    var h3 = panel.querySelector('h3');
+    if (!h3 || h3.getAttribute('data-fold') === '1') return;
+    h3.setAttribute('data-fold', '1');
+    panel.classList.add('collapsible');
+    var caret = document.createElement('span');
+    caret.className = 'panel-caret';
+    caret.textContent = '▾';
+    h3.appendChild(caret);
+    try {
+      if (localStorage.getItem('ft-fold-' + key) === '1') panel.classList.add('collapsed');
+    } catch (e) {}
+    h3.addEventListener('click', function () {
+      var collapsed = panel.classList.toggle('collapsed');
+      try { localStorage.setItem('ft-fold-' + key, collapsed ? '1' : '0'); } catch (e) {}
+    });
+  }
+  makeCollapsible('p-parts', 'progress-ex');
+  makeCollapsible('p-prlist', 'progress-pr');
+  makeCollapsible('p-vprlist', 'progress-vpr');
 
   window.addEventListener('resize', function () {
     Object.keys(charts).forEach(function (k) { if (charts[k]) charts[k].resize(); });

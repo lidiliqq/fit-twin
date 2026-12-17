@@ -59,6 +59,70 @@
     ].join('\n');
   }
 
+  /* 训练计划专用 prompt：让 AI 基于用户数据 + 本次规则计划，给出差异化的调整建议 */
+  function buildPlanPrompt(p) {
+    var planText = JSON.stringify(p.plan || {});
+    var histText = JSON.stringify(p.history || {});
+    return [
+      '你是专业体能教练。用户请求生成一份「' + (p.rangeText || '') + '」训练计划，系统已用规则引擎产出一份基础计划。',
+      '请结合用户的真实训练历史数据，对这份计划给出 3-5 条「具体、可执行、有针对性」的调整建议，每条一句话。',
+      '要求：',
+      '1) 必须引用用户数据中的具体数字（如某个动作的历史重量/PR/训练频率），不要泛泛而谈；',
+      '2) 如果用户是新手（历史数据少），聚焦动作模式与安全，别硬给重量；',
+      '3) 明确指出本次计划中「哪个动作该加/减重量、哪块肌群该补、哪天该休息」；',
+      '4) 不要复述计划内容，只给增量建议；',
+      '5) 用简体中文，总长 180 字以内，每条建议用换行分隔，前面加"·"。',
+      '',
+      '【基础计划】', planText,
+      '【用户训练数据】', histText
+    ].join('\n');
+  }
+
+  /* 生成计划建议：askPlan(data, { onChunk, onDone, onError }) */
+  function askPlan(data, hooks) {
+    if (!READY && !init()) { hooks.onError('云服务 SDK 未加载'); return null; }
+    var now = Date.now();
+    if (now - lastCall < MIN_INTERVAL) {
+      hooks.onError('调用太频繁，请 ' + Math.ceil((MIN_INTERVAL - (now - lastCall)) / 1000) + ' 秒后再试');
+      return null;
+    }
+    lastCall = now;
+    ctrl = new AbortController();
+    if (!MODEL) {
+      probe(function (label, err) {
+        if (err) { hooks.onError(err); return; }
+        hooks.onModel && hooks.onModel(label);
+        runPlan(data, hooks);
+      });
+    } else {
+      runPlan(data, hooks);
+    }
+    return ctrl;
+  }
+
+  async function runPlan(data, hooks) {
+    var acc = '';
+    try {
+      var stream = cloud.llm.chat.completions.create({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: '你是一位专业体能教练，输出精简、具体、可执行的中文建议，严格按用户要求格式。' },
+          { role: 'user', content: buildPlanPrompt(data) }
+        ],
+        stream: true,
+        stream_options: { include_usage: true },
+        signal: ctrl.signal
+      });
+      for await (var chunk of stream) {
+        var delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
+        if (delta && delta.content) { acc += delta.content; hooks.onChunk(delta.content); }
+      }
+      hooks.onDone(acc);
+    } catch (err) {
+      hooks.onError(describeErr(err), acc);
+    }
+  }
+
   /* 主入口：askCoach(data, { onChunk, onDone, onError, onStart }) */
   function askCoach(data, hooks) {
     if (!READY && !init()) { hooks.onError('云服务 SDK 未加载'); return null; }
@@ -110,7 +174,7 @@
 
   function stop() { if (ctrl) ctrl.abort(); }
 
-  window.FitTwinLLM = { probe: probe, askCoach: askCoach, stop: stop, available: function () { return !!window.WorkBuddyCloud; } };
+  window.FitTwinLLM = { probe: probe, askCoach: askCoach, askPlan: askPlan, stop: stop, available: function () { return !!window.WorkBuddyCloud; } };
 
   /* 诊断探针：?llmtest=1 自动跑一次最小调用，结果写进 document.title */
   if (/[?&]llmtest=1/.test(location.search)) {

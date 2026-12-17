@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>管理中心 · 我的训练台</title>
+<title>管理中心 · fit-twin-3d 训练中心</title>
 <style>
 :root{--bg:#060B12;--panel:#0B1420;--panel2:#0E1826;--line:rgba(0,229,255,.14);--txt:#E8F4FF;--dim:#7D93AB;--cyan:#00E5FF;--lime:#7CFF3D;--orange:#FF6B3D;--red:#FF6B6B}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -28,6 +28,10 @@ font-size:13px;cursor:pointer;letter-spacing:.06em}
 
 /* ---- 概览 ---- */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.caliber{grid-column:1/-1;font-size:11px;color:var(--dim);line-height:1.85;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.caliber b{color:var(--txt);font-size:11px}
+.card>i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);line-height:1.6;margin-top:5px}
+.card>i.why{color:var(--orange)}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
 .card label{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.08em;margin-bottom:7px}
 .card b{font-size:21px;font-variant-numeric:tabular-nums}
@@ -48,6 +52,14 @@ font-size:13px;cursor:pointer;letter-spacing:.06em}
 .kv{padding:6px 12px;border-radius:9px;border:1px solid var(--line);font-size:12px;background:rgba(255,255,255,.03)}
 .kv i{font-style:normal;color:var(--cyan);margin-left:6px}
 .kv.off{opacity:.5}
+.kv.ck{cursor:pointer}
+.kv.ck:hover{border-color:rgba(0,229,255,.55);background:rgba(0,229,255,.1)}
+.sec h2 .sec-tip{font-style:normal;font-size:10.5px;letter-spacing:0;color:var(--dim);margin-left:8px;font-weight:400}
+.prline{display:flex;align-items:flex-end;gap:8px;height:96px;padding-top:6px}
+.prcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.prcol b{font-size:11.5px;color:var(--lime);font-variant-numeric:tabular-nums}
+.prcol i{display:block;width:3px;border-radius:2px;background:linear-gradient(180deg,#B4FF3A,#2E7CF6);min-height:3px}
+.prcol span{font-size:9.5px;color:var(--dim);white-space:nowrap}
 
 /* ---- 数据管理 ---- */
 .ttabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -55,6 +67,11 @@ font-size:13px;cursor:pointer;letter-spacing:.06em}
 font-size:12px;cursor:pointer;letter-spacing:.04em}
 .ttabs button.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.5);color:var(--txt)}
 .ttabs button i{font-style:normal;font-size:10px;color:var(--cyan);margin-left:5px}
+/* 二期未启用的空表页签：虚线边框 + 角标，页签照常可点、可下钻 */
+.ttabs button.p2{border-style:dashed;opacity:.86}
+.ttabs button em{font-style:normal;font-size:9px;color:var(--orange);border:1px solid rgba(255,168,58,.45);
+border-radius:6px;padding:1px 5px;margin-left:5px;letter-spacing:0}
+.ttabs button.on em{color:#FFD9A8}
 .toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
 .toolbar input{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(0,229,255,.05);
 color:var(--txt);font-size:12.5px;outline:none;width:220px}
@@ -74,6 +91,8 @@ table.grid td.op{white-space:nowrap}
 table.grid td.op button{padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:11px;cursor:pointer;margin-right:5px}
 table.grid td.op button.del{color:var(--red);border-color:rgba(255,107,107,.3)}
 .empty{padding:40px 0;text-align:center;color:var(--dim);font-size:13px;letter-spacing:.1em}
+/* 空表：表头照常显示，表体这一行居中提示「暂无数据」 */
+table.grid tr.norow td.empty{padding:26px 10px;text-align:center;color:var(--dim);white-space:normal}
 .cnt{font-size:11px;color:var(--dim);letter-spacing:.08em}
 
 /* ---- 编辑弹层 ---- */
@@ -152,6 +171,35 @@ background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.4);color:var(--t
 opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
 .toast.show{opacity:1}
 
+/* ---- 区域球可视化编辑 ---- */
+.mcpv{position:relative;width:140px;height:240px;margin:0 auto 10px;border:1px solid var(--line);
+border-radius:10px;background:rgba(255,255,255,.03);overflow:hidden}
+.mcpv-body{position:absolute;left:50%;top:9%;bottom:5%;width:30%;transform:translateX(-50%);
+border-radius:26% 26% 30% 30%;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.16)}
+.mcpv-dot{position:absolute;border-radius:50%;background:rgba(124,255,61,.28);
+border:1px solid rgba(124,255,61,.85);transform:translate(-50%,-50%);pointer-events:none}
+.mcpv-lbl{position:absolute;left:6px;top:4px;font-size:10px;color:var(--dim)}
+.sph{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.sph .sh{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--cyan);
+letter-spacing:.06em;margin-bottom:6px}
+.sw{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sw>label{width:56px;flex:none;font-size:11px;color:var(--dim);text-align:right}
+.sw>input[type=range]{flex:1;min-width:0;accent-color:#7cff3d}
+.sw>b{width:64px;flex:none;font-size:11px;color:var(--txt);text-align:right;font-variant-numeric:tabular-nums}
+.sph .sdel{padding:3px 10px;border-radius:7px;border:1px solid rgba(255,90,90,.4);
+background:rgba(255,90,90,.1);color:#ff8a8a;font-size:11px;cursor:pointer;font-family:inherit}
+
+/* ---- 动作库分页 ---- */
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:16px auto 0}
+.pager button{min-width:32px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+background:rgba(255,255,255,.03);color:var(--txt);font-size:12px;cursor:pointer;font-family:inherit}
+.pager button:hover{border-color:rgba(0,229,255,.5);color:var(--cyan)}
+.pager button.on{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.55);color:var(--cyan)}
+.pager button:disabled{opacity:.35;cursor:not-allowed}
+.pager .pjump{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);margin-left:6px}
+.pager .pjump input{width:52px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);
+background:rgba(0,229,255,.05);color:var(--txt);font-size:12px;text-align:center;outline:none}
+
 /* ---- 窄屏：表格中间列折叠，只留主键 + 操作列（审计 P2） ---- */
 @media (max-width:760px){
   table.grid{min-width:0}
@@ -165,6 +213,18 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
 </style>
 </head>
 <body>
+<!-- 登录遮罩：无有效 token 时显示，登录成功隐藏 -->
+<div id="login-mask" style="position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:#060B12">
+  <div class="pwbox" style="width:min(360px,92vw);padding:32px 28px">
+    <h2 style="font-size:15px;margin-bottom:8px">管理员登录</h2>
+    <p class="cnt" style="margin-bottom:18px">请输入访问密码进入管理中心</p>
+    <div class="f" style="flex-direction:column;gap:10px">
+      <input id="login-pw" type="password" placeholder="访问密码" style="width:100%" autocomplete="current-password">
+      <button class="btn primary" id="btn-login" style="width:100%;padding:11px">登 录</button>
+    </div>
+    <p class="cnt" id="login-msg" style="margin-top:12px;color:var(--red);min-height:16px"></p>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <h1>管理中心<span>ADMIN CONSOLE · FIT-TWIN</span></h1>
@@ -179,6 +239,7 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
     <button data-p="data">数据管理</button>
     <button data-p="content">网站内容</button>
     <button data-p="exlib">动作库</button>
+    <button data-p="members">成员</button>
     <button data-p="sys">系统设置</button>
   </div>
 
@@ -186,16 +247,32 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
   <div class="page on" id="pg-dash">
     <div class="cards" id="dash-cards"></div>
     <div class="sec">
-      <h2>近 8 周训练容量</h2>
+      <h2>近 8 周训练容量<i class="sec-tip">单位 kg·次，横轴为周次，副标签为当周主项动作</i></h2>
       <div class="bars" id="dash-bars"></div>
     </div>
     <div class="sec">
-      <h2>数据表</h2>
+      <h2>近 8 周 PR 次数<i class="sec-tip">独立统计，不并入容量柱图</i></h2>
+      <div class="prline" id="dash-prs"></div>
+    </div>
+    <div class="sec">
+      <h2>数据表<i class="sec-tip">点击卡片进入对应明细列表</i></h2>
       <div class="kvrow" id="dash-tables"></div>
     </div>
     <div class="sec">
       <h2>最近训练</h2>
       <div class="recent" id="dash-recent"></div>
+    </div>
+  </div>
+
+  <!-- ========== 成员管理 ========== -->
+  <div class="page" id="pg-members">
+    <div class="sec">
+      <h2>成员管理<i class="sec-tip">共 <span id="mem-cnt">0</span> 人 · 点「训练明细」查看每人的训练内容</i></h2>
+      <div class="gridwrap" id="mem-box"><div class="empty">加载中…</div></div>
+    </div>
+    <div class="sec" id="mem-detail" style="display:none">
+      <h2>成员训练明细<i class="sec-tip" id="mem-detail-title"></i></h2>
+      <div id="mem-detail-body"></div>
     </div>
   </div>
 
@@ -229,11 +306,12 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
     <div class="exbar">
       <input id="exq" type="text" placeholder="搜索动作（中文/英文/肌群）…">
       <span class="cnt" id="excnt"></span>
+      <button class="btn" id="btn-exv" style="flex:none">动作视频配置</button>
     </div>
     <div class="chips" id="expart-chips"><span class="chips-label">部位</span></div>
     <div class="chips" id="exequip-chips"><span class="chips-label">器械</span></div>
     <div class="exgrid" id="exgrid"><div class="empty">加载中…</div></div>
-    <button class="morebtn" id="exmore" style="display:none">加载更多</button>
+    <div class="pager" id="expager"></div>
     <p class="cnt" style="margin-top:14px;line-height:1.8">动作库为静态数据（1,324 个标准动作 + 动画演示），此处用于浏览查阅；前台入口在「动作手册 → 全量库」标签页。图片素材 © Gym visual，个人使用免费。</p>
   </div>
 
@@ -247,10 +325,47 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
         <button class="btn primary" id="btn-pw">保存</button>
       </div>
     </div>
-    <div class="pwbox">
-      <h2>数据导出（CSV，Excel 直接打开）</h2>
-      <div class="exportlist" id="exportlist"></div>
+
+    <div class="pwbox" style="margin-bottom:14px">
+      <h2>站点内容</h2>
+      <div class="f">
+        <button class="btn" id="btn-notice">编辑公告</button>
+        <button class="btn" id="btn-settings">编辑站点设置</button>
+        <!-- 2026-12-11：移除「编辑动作视频」重复入口，动作视频配置统一在「动作库 → 动作视频配置」 -->
+        <span class="cnt" id="sys-content-status" style="align-self:center"></span>
+      </div>
     </div>
+
+    <div class="pwbox" style="margin-bottom:14px">
+      <h2>演示数据</h2>
+      <div class="f">
+        <button class="btn" id="btn-demo-toggle">隐藏演示数据</button>
+        <button class="btn danger" id="btn-demo-clear">清空演示数据</button>
+        <span class="cnt" id="sys-demo-status" style="align-self:center"></span>
+      </div>
+      <p class="cnt" style="margin-top:10px;line-height:1.8">48 条演示训练组（seed- 前缀）默认展示，隐藏或清空后前台各页不再渲染演示值，自动切换到真实数据模式。</p>
+    </div>
+
+    <div class="pwbox" style="margin-bottom:14px">
+      <h2>备份与恢复</h2>
+      <div class="f">
+        <button class="btn primary" id="btn-backup">立即备份</button>
+        <button class="btn" id="btn-backup-list">刷新备份列表</button>
+      </div>
+      <div class="exportlist" id="backuplist" style="flex-direction:column;align-items:stretch"></div>
+    </div>
+
+    <div class="pwbox" style="margin-bottom:14px">
+      <h2>操作日志</h2>
+      <div class="f">
+        <button class="btn" id="btn-logs">刷新日志</button>
+        <span class="cnt" id="log-count" style="align-self:center"></span>
+      </div>
+      <div class="gridwrap" style="margin-top:12px;max-height:320px;overflow:auto">
+        <table class="grid" id="log-table" style="min-width:0"></table>
+      </div>
+    </div>
+    <!-- 2026-12-11：移除「数据导出」独立区块，导出统一走「数据管理 → 导出 CSV」（当前表） -->
   </div>
 </div>
 
@@ -258,7 +373,7 @@ opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
 <div id="modal"><div class="mcard" id="mcard"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="static/config/muscles.js"></script>
+<script src="/static/config/muscles.js"></script>
 <script>
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
@@ -267,9 +382,36 @@ function toast(msg) {
   var t = $('toast'); t.textContent = msg; t.className = 'toast show';
   clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 1800);
 }
+var ADMIN_TOKEN = (function () { try { return localStorage.getItem('fittwin_admin_token') || ''; } catch (e) { return ''; } })();
+function setToken(t) { ADMIN_TOKEN = t || ''; try { localStorage.setItem('fittwin_admin_token', ADMIN_TOKEN); } catch (e) {} }
+function clearToken() { setToken(''); }
+function authHeaders() {
+  var h = { 'Content-Type': 'application/json' };
+  if (ADMIN_TOKEN) h['Authorization'] = 'Bearer ' + ADMIN_TOKEN;
+  return h;
+}
+/* 把 token 附加到 URL（反代/网关可能剥离 Authorization 头，作为兜底通道） */
+function withToken(path) {
+  if (!ADMIN_TOKEN) return path;
+  try {
+    var u = new URL(path, location.href);
+    u.searchParams.set('token', ADMIN_TOKEN);
+    /* 保留访问口令 sharecode（若当前地址带），避免跳转后 403 */
+    var sc = new URLSearchParams(location.search).get('sharecode');
+    if (sc && !u.searchParams.get('sharecode')) u.searchParams.set('sharecode', sc);
+    return u.pathname + u.search;
+  } catch (e) { return path; }
+}
 function api(path, opt) {
-  return fetch(path, opt || {}).then(function (r) {
-    if (r.status === 401) { location.reload(); throw new Error('unauth'); }
+  opt = opt || {};
+  opt.headers = Object.assign({}, opt.headers || {}, authHeaders());
+  return fetch(withToken(path), opt).then(function (r) {
+    if (r.status === 401) {
+      clearToken();
+      /* 不再整页跳转（会丢失 sharecode 造成 403）；改为就地显示登录框 */
+      try { showLogin('登录已过期，请重新输入密码'); } catch (e) {}
+      throw new Error('unauth');
+    }
     return r.json();
   });
 }
@@ -278,71 +420,248 @@ function post(path, obj) {
 }
 function today() { return new Date().toISOString().slice(0, 10); }
 
+/* 登录态守卫：无有效 token 时显示登录遮罩 */
+function showLogin(msg) {
+  $('login-mask').style.display = 'flex';
+  if (msg) $('login-msg').textContent = msg;
+}
+function hideLogin() { $('login-mask').style.display = 'none'; }
+function guardAuth() {
+  if (!ADMIN_TOKEN) { showLogin(); return; }
+  api('/api/admin/session').then(function (j) {
+    if (!j.authed) { clearToken(); showLogin(); }
+  }).catch(function () { /* 网络错误时保留遮罩，避免误进 */ showLogin('无法连接服务，请刷新重试'); });
+}
+function doLogin() {
+  var pw = $('login-pw').value;
+  if (!pw) { $('login-msg').textContent = '请输入密码'; return; }
+  $('login-msg').textContent = '登录中…';
+  fetch(withToken('/api/admin/login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok && j.token) {
+        setToken(j.token); hideLogin(); $('login-pw').value = '';
+        loadTabs(); loadDash(); loadContent();
+      } else {
+        $('login-msg').textContent = (j.error === 'locked') ? '失败次数过多，请 10 分钟后再试' : '密码不正确';
+      }
+    }).catch(function () { $('login-msg').textContent = '网络错误'; });
+}
+$('btn-login').onclick = doLogin;
+$('login-pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+guardAuth();
+
 /* ================= 导航 ================= */
+var PIN_TAB = '';   /* 概览下钻时临时固定显示的表（可能是被 HIDDEN_TABS 隐藏的空表） */
+function goPage(p, keepPin) {
+  if (!keepPin) { PIN_TAB = ''; WANT_TABLE = ''; }
+  [].forEach.call($('nav').children, function (x) { x.className = (x.getAttribute('data-p') === p) ? 'on' : ''; });
+  [].forEach.call(document.querySelectorAll('.page'), function (x) { x.className = 'page'; });
+  $('pg-' + p).className = 'page on';
+  if (p === 'dash') loadDash();
+  if (p === 'data') loadTabs(WANT_TABLE);
+  if (p === 'content') loadContent();
+  if (p === 'exlib') loadExlib();
+  if (p === 'members') loadMembers();
+  if (p === 'sys') loadSys();
+}
+/* 概览「数据表」卡片下钻：直接切到数据管理并定位到指定表（0 行空表也照样进去） */
+var WANT_TABLE = '';   /* 下钻目标表：显式传给 loadTabs(target)，不再依赖全局竞态锁定 */
+function goTable(name) {
+  var t = name || 'sets';
+  PIN_TAB = t;
+  WANT_TABLE = t;
+  dstate.table = t;                 /* 先写一次，即使 /api/admin/tables 尚未返回也不会回落训练组 */
+  goPage('data', true);             /* keepPin=true：不清 WANT_TABLE，由 loadTabs 消费 */
+}
+/* 页签点击：用户手动切换 */
+function pickTab(name) {
+  PIN_TAB = name;
+  WANT_TABLE = '';
+  dstate.table = name;
+  loadTabs(name);
+}
 [].forEach.call($('nav').children, function (b) {
-  b.onclick = function () {
-    [].forEach.call($('nav').children, function (x) { x.className = ''; });
-    b.className = 'on';
-    [].forEach.call(document.querySelectorAll('.page'), function (p) { p.className = 'page'; });
-    $('pg-' + b.getAttribute('data-p')).className = 'page on';
-    if (b.getAttribute('data-p') === 'dash') loadDash();
-    if (b.getAttribute('data-p') === 'content') loadContent();
-    if (b.getAttribute('data-p') === 'exlib') loadExlib();
-  };
+  b.onclick = function () { goPage(b.getAttribute('data-p')); };
 });
+
+/* ================= 成员管理 ================= */
+function loadMembers() {
+  api('/api/admin/members/list').then(function (j) {
+    var ms = (j && j.members) || [];
+    var cnt = $('mem-cnt'); if (cnt) cnt.textContent = ms.length;
+    if (!ms.length) { $('mem-box').innerHTML = '<div class="empty">还没有注册成员</div>'; return; }
+    var rows = ms.map(function (m) {
+      var roleTxt = m.role === 'admin' ? '<span style="color:#ffc866">管理员</span>' : '成员';
+      return '<tr>' +
+        '<td><b>' + esc(m.name) + '</b></td>' +
+        '<td>' + roleTxt + '</td>' +
+        '<td>' + (m.trainDays || 0) + ' 天</td>' +
+        '<td>' + (m.totalSets || 0) + ' 组</td>' +
+        '<td>' + (m.volume || 0).toLocaleString() + ' kg</td>' +
+        '<td>' + (m.exCount || 0) + '</td>' +
+        '<td>' + (m.lastDate || '—') + '</td>' +
+        '<td>' + (m.last_login ? new Date(m.last_login).toLocaleDateString('zh-CN') : '—') + '</td>' +
+        '<td class="op"><button data-view="' + m.id + '">训练明细</button></td>' +
+        '</tr>';
+    }).join('');
+    $('mem-box').innerHTML = '<table class="grid"><thead><tr><th>姓名</th><th>角色</th><th>训练天数</th><th>总组数</th><th>总容量</th><th>动作数</th><th>最近训练</th><th>最近登录</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    [].forEach.call($('mem-box').querySelectorAll('button[data-view]'), function (b) {
+      b.onclick = function () { viewMember(b.getAttribute('data-view')); };
+    });
+  }).catch(function () { $('mem-box').innerHTML = '<div class="empty">加载失败，请重新登录</div>'; });
+}
+function viewMember(uid) {
+  api('/api/admin/members/' + encodeURIComponent(uid)).then(function (j) {
+    if (!j || !j.user) return;
+    var s = j.stats || {};
+    $('mem-detail').style.display = '';
+    $('mem-detail-title').textContent = j.user.name + ' · ' + (s.trainDays || 0) + ' 天 / ' + (s.totalSets || 0) + ' 组 / ' + (s.volume || 0).toLocaleString() + ' kg';
+    var sets = (j.sets || []).slice().sort(function (a, b) { return String(a.date || '') < String(b.date || '') ? 1 : -1; });
+    if (!sets.length) { $('mem-detail-body').innerHTML = '<div class="empty">该成员还没有训练记录</div>'; return; }
+    var rows = sets.slice(0, 200).map(function (x) {
+      var arr = x.sets || [], vol = 0, mx = 0;
+      arr.forEach(function (k) { vol += (+k.w || 0) * (+k.r || 0); if ((+k.w || 0) > mx) mx = +k.w || 0; });
+      return '<tr><td>' + esc(x.date || '') + '</td><td>' + esc(EX_ZH[x.ex] || x.ex || '—') + '</td><td>' + arr.length + ' 组</td><td>' + (mx ? mx + ' kg' : '自重') + '</td><td>' + vol.toLocaleString() + ' kg</td></tr>';
+    }).join('');
+    $('mem-detail-body').innerHTML = '<div class="gridwrap"><table class="grid"><thead><tr><th>日期</th><th>动作</th><th>组数</th><th>最大重量</th><th>容量</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }).catch(function () {});
+}
 
 /* ================= 概览 ================= */
 var WEEK_ZH = { sets: '训练组', records: '训练记录', body: '身体数据', members: '会员', checkins: '打卡', devices: '设备', compete: '比赛', feedbacks: '反馈' };
 function loadDash() {
   api('/api/admin/stats').then(function (s) {
-    var w = s.thisWeek || {};
+    var w = s.thisWeek || {}, sum = s.summary || {};
+    /* 三处口径统一：训练天数 / 动作条目数 / 组明细合计，全部取自 adminTableList 与 summary，不写死常量 */
+    var TLIST = {};
+    (s.tables || []).forEach(function (t) { TLIST[t.name] = t; });
+    window.TLIST = TLIST;
+    var nDays = (TLIST.records ? TLIST.records.count : (sum.records != null ? sum.records : (s.records || 0)));  /* 累计训练天数 = 训练记录条数 */
+    var nEntries = (TLIST.sets ? TLIST.sets.rows : 0);                                                          /* 动作条目数 = 训练组页签行数 */
+    var nSetSum = (TLIST.sets ? TLIST.sets.count : (sum.totalSets != null ? sum.totalSets : (s.totalSets || 0)));/* 组明细合计 */
+    var nVol = (sum.totalVolume != null ? sum.totalVolume : (s.totalVolume || 0));
+    var streakV = (sum.streak != null ? sum.streak : (s.streak || 0));
+    var gapD = sum.gapDays, sfD = sum.streakFromLast;
+    var streakNote = sum.lastTrain
+      ? ('最近训练 ' + sum.lastTrain + (gapD != null ? ' · ' + (gapD === 0 ? '今天' : '已隔 ' + gapD + ' 天') : '') +
+         (sfD != null ? ' · 中断前连续 ' + sfD + ' 天' : ''))
+      : '暂无训练记录';
+    var streakWhy = '';
+    if (streakV === 0 && sum.lastTrain && gapD != null) {
+      streakWhy = '已间隔 ' + gapD + ' 天' + (gapD > 1 ? '（超过 1 天）' : '') + '，故连续训练计 0' +
+        (sfD != null ? '；中断前最后一次连续 ' + sfD + ' 天' : '');
+    }
     $('dash-cards').innerHTML =
-      '<div class="card hot"><label>本周训练（次）</label><b>' + (w.sessions || 0) + '</b></div>' +
-      '<div class="card hot"><label>本周组数</label><b>' + (w.sets || 0) + '</b></div>' +
-      '<div class="card ok"><label>本周 PR</label><b>' + (w.prs || 0) + '</b></div>' +
-      '<div class="card ok"><label>连续训练（天）</label><b>' + (s.streak || 0) + '</b></div>' +
-      '<div class="card"><label>累计训练组</label><b>' + (s.totalSets || 0) + '</b></div>' +
-      '<div class="card"><label>累计容量<i>kg·次</i></label><b>' + (s.totalVolume || 0) + '</b></div>';
-    var max = Math.max.apply(null, (s.weeks || []).map(function (x) { return x.volume || 0; }).concat([1]));
-    $('dash-bars').innerHTML = (s.weeks || []).map(function (x) {
+      '<div class="card hot"><label>本周训练（次）</label><b>' + (sum.weekSessions != null ? sum.weekSessions : (w.sessions || 0)) + '</b></div>' +
+      '<div class="card hot"><label>本周组数</label><b>' + (sum.weekSets != null ? sum.weekSets : (w.sets || 0)) + '</b></div>' +
+      '<div class="card ok"><label>本周 PR</label><b>' + (sum.weekPrs != null ? sum.weekPrs : (w.prs || 0)) + '</b></div>' +
+      '<div class="card ok"><label>连续训练（天）</label><b>' + streakV + '</b>' +
+        '<i>' + streakNote + '</i>' +
+        (streakWhy ? '<i class="why">' + streakWhy + '</i>' : '') + '</div>' +
+      '<div class="card"><label>累计训练天数<i>= 训练记录条数</i></label><b>' + nDays + '</b><i>有训练的自然日天数</i></div>' +
+      '<div class="card"><label>动作条目数<i>= 训练组页签行数</i></label><b>' + nEntries + '</b><i>每次训练每个动作记 1 条</i></div>' +
+      '<div class="card"><label>累计训练组<i>组明细合计</i></label><b>' + nSetSum + '</b><i>' + nEntries + ' 条动作明细逐组相加</i></div>' +
+      '<div class="card"><label>累计容量<i>kg·次</i></label><b>' + nVol + '</b><i>Σ(重量 × 次数)</i></div>' +
+      '<div class="card"><label>训练记录条<i>= 训练天数</i></label><b>' + nDays + '</b><i>按日期聚合，1 天 1 条</i></div>' +
+      '<p class="caliber">口径对照（概览与明细一一对应）：' +
+        '累计训练 <b>' + nDays + '</b> 天 = 训练记录 <b>' + nDays + '</b> 条，每个训练日聚合 1 条 → 见「数据管理 · 训练记录」页签；' +
+        '动作条目 <b>' + nEntries + '</b> 条 = 「数据管理 · 训练组」页签的行数，每次训练每个动作记 1 条；' +
+        '累计训练组 <b>' + nSetSum + '</b> 组 = 这 ' + nEntries + ' 条动作明细里「组明细」列的组数逐条相加；' +
+        '累计容量 <b>' + nVol + '</b> kg·次 = 所有组的重量 × 次数之和。' +
+        '连续训练按相邻自然日计算：最近训练日与今天间隔超过 1 天即中断计 0，中断前的连续天数单独显示（不会因为计 0 而抹掉历史）。</p>';
+    /* 容量柱状图：横轴 W1–W8，仅画容量（kg），当周主项动作作为副标签 */
+    var weeks = s.weeks || [];
+    var max = Math.max.apply(null, weeks.map(function (x) { return x.volume || 0; }).concat([1]));
+    $('dash-bars').innerHTML = weeks.map(function (x) {
       var h = Math.max(3, Math.round((x.volume || 0) / max * 92));
+      var wk = x.label || '';
+      var ex = (x.topExZh || x.topEx || '');
       return '<div class="bar"><span>' + (x.volume || 0) + '</span><i style="height:' + h + 'px"></i>' +
-        '<em>' + (x.prs ? 'PR×' + x.prs : '') + '</em><span>' + x.start.slice(5) + '</span></div>';
+        '<em>' + wk + '</em><span>' + (ex || '—') + '</span></div>';
     }).join('');
+    /* PR 次数：独立折线柱展示，不与容量混画 */
+    var prMax = Math.max.apply(null, weeks.map(function (x) { return x.prs || 0; }).concat([1]));
+    $('dash-prs').innerHTML = weeks.map(function (x) {
+      var prs = x.prs || 0;
+      var h = Math.max(3, Math.round(prs / prMax * 62));
+      return '<div class="prcol"><b>' + prs + '</b><i style="height:' + h + 'px"></i>' +
+        '<span>' + (x.label || '') + (x.prNamesZh && x.prNamesZh.length ? ' · ' + x.prNamesZh[0] : '') + '</span></div>';
+    }).join('') + '<div class="prcol"><b>' + (sum.totalPrs != null ? sum.totalPrs : 0) + '</b><span>累计PR</span></div>';
+
     $('dash-tables').innerHTML = (s.tables || []).map(function (t) {
-      return '<span class="kv">' + (WEEK_ZH[t.name] || t.name) + '<i>' + t.count + '</i></span>';
+      var off = !t.count ? ' off' : '';
+      /* 卡片上与明细页同口径：训练组 = 48 条动作 / 200 组；训练记录 = 12 条 = 12 天 */
+      var n, tip;
+      if (t.name === 'sets') {
+        n = t.rows + ' 条动作 / ' + t.count + ' 组';
+        tip = '点击查看明细：' + t.rows + ' 条动作条目，合计 ' + t.count + ' 组';
+      } else if (t.name === 'records') {
+        n = t.count + ' 条 = ' + t.count + ' 天';
+        tip = '点击查看明细：' + t.count + ' 条日期级训练记录（= 累计训练天数 ' + t.count + ' 天）';
+      } else {
+        n = t.count + (t.unit ? ' ' + t.unit : '');
+        tip = '点击查看明细';
+      }
+      return '<span class="kv ck' + off + '" data-table="' + t.name + '" title="' + tip + '">' +
+        (WEEK_ZH[t.name] || t.name) + '<i>' + n + '</i></span>';
+    }).join('') + (s.settingsKeys || []).map(function (c) {
+      var zh = { notice: '公告', settings: '站点设置' }[c.key] || c.key;
+      var ok = !!c.configured;
+      return '<span class="kv ck' + (ok ? '' : ' off') + '" data-ck="' + c.key + '" title="点击编辑">' + zh +
+        (ok ? '<i>已配置</i>' : '<i>未配置</i>') + '</span>';
     }).join('') + (s.contentKeys || []).filter(function (c) {
-      /* 只展示后台真正有编辑入口的内容键，避免「状态卡没有对应入口」 */
-      return c.key === 'muscles' || c.key === 'exvideos';
+      return c.key === 'exvideos';
     }).map(function (c) {
-      var zh = { muscles: '肌肉图谱配置', exvideos: '动作视频' }[c.key] || c.key;
-      return '<span class="kv' + (c.exists ? '' : ' off') + '">' + zh + (c.exists ? '<i>已配置</i>' : '<i>未配置</i>') + '</span>';
+      var ok = !!c.configured;
+      var tip = ok ? '点击配置' : '点击配置';
+      if (c.invalidCount) tip += '；' + c.invalidCount + ' 条配置的动作 ID 不在动作库中（前台看不到）：' + (c.invalidKeys || []).join('、');
+      var tail = ok ? '<i>已配置 ' + (c.count || 0) + ' 条</i>'
+        : ('<i>未配置' + (c.invalidCount ? '（' + c.invalidCount + ' 条失效）' : '') + '</i>');
+      return '<span class="kv ck' + (ok ? '' : ' off') + '" data-ck="exvideos" title="' + tip + '">动作视频' + tail + '</span>';
     }).join('');
+    /* 数据表卡片 + 状态卡：事件委托 + 向上找最近的带下钻属性节点
+       （旧实现只判断 e.target 自身，点在卡片内的 <i>「N 条」角标上就没反应，5 张零数据卡片全部点不开） */
+    $('dash-tables').onclick = function (e) {
+      var el = e.target;
+      while (el && el !== this && !(el.getAttribute && (el.getAttribute('data-table') || el.getAttribute('data-ck')))) {
+        el = el.parentNode;
+      }
+      if (!el || el === this) return;
+      var tb = el.getAttribute('data-table');
+      if (tb) { goTable(tb); return; }
+      var k = el.getAttribute('data-ck');
+      if (!k) return;
+      if (k === 'exvideos') { goPage('exlib'); if (!EXLOADED) loadExlib(); openExVideoManager(); return; }
+      /* 公告 / 站点设置：进入系统设置页后立刻弹出对应编辑弹窗，不再是只跳整页 */
+      if (k === 'notice') { goPage('sys'); setTimeout(openNoticeEditor, 0); return; }
+      if (k === 'settings') { goPage('sys'); setTimeout(openSettingsEditor, 0); return; }
+    };
     $('dash-recent').innerHTML = (s.recent && s.recent.length) ? s.recent.map(function (r) {
-      return '<div><b>' + r.date + '</b><span>' + (r.ex || '—') + '</span><span>' + r.n + ' 组</span></div>';
+      var zh = r.exZh || (window.EX_ZH && EX_ZH[r.ex]) || r.ex || '—';
+      return '<div><b>' + r.date + '</b><span>' + zh + '</span><span>' + r.n + ' 组</span><span style="color:var(--dim)">' + (r.vol || 0) + ' kg</span></div>';
     }).join('') : '<div class="empty" style="padding:16px 0">还没有训练记录，去「今日训练」练一组吧</div>';
   });
 }
 
 /* ================= 数据管理 ================= */
 var EX_IDS = ['squat','hinge','lunge','bench','ohp','pushdown','pullup','row','curl','carry','hangraise','antirotate'];
-var EX_ZH = { squat:'杠铃深蹲',hinge:'罗马尼亚硬拉',lunge:'保加利亚分腿蹲',bench:'杠铃卧推',ohp:'站姿肩推',pushdown:'绳索三头下压',pullup:'引体向上',row:'俯身划船',curl:'哑铃弯举',carry:'农夫行走',hangraise:'悬垂举腿',antirotate:'帕洛夫抗旋' };
+var EX_ZH = { squat:'杠铃深蹲',hinge:'罗马尼亚硬拉',lunge:'保加利亚分腿蹲',bench:'杠铃卧推',ohp:'站姿杠铃肩推',pushdown:'绳索三头下压',pullup:'引体向上',row:'杠铃俯身划船',curl:'哑铃交替弯举',carry:'农夫行走',hangraise:'悬垂举腿',antirotate:'帕洛夫抗旋推' };
 var TABLES = {
-  sets: { zh: '训练组', cols: [
+  /* 训练组 = 动作级明细：一次训练里每个动作 1 行，行数即「动作条目数」，组数合计即「累计训练组」 */
+  sets: { zh: '训练组', note: '动作明细：每次训练每个动作 1 行；行数 = 动作条目数，各行的组数相加 = 累计训练组', cols: [
     { k: 'date', zh: '日期', type: 'date' },
     { k: 'ex', zh: '动作', type: 'exid' },
-    { k: 'sets', zh: '组明细', type: 'sets' },
+    { k: 'sets', zh: '组明细（组数/重量×次数）', type: 'sets' },
     { k: 'rpe', zh: 'RPE', type: 'num' },
     { k: 'dur', zh: '时长(分)', type: 'num' },
     { k: 'note', zh: '备注', type: 'text' } ] },
-  records: { zh: '训练记录', cols: [
+  /* 训练记录 = 日期级记录：每个训练日 1 行，条数即「累计训练天数」 */
+  records: { zh: '训练记录', note: '日期级记录：每个训练日聚合 1 行（条数 = 累计训练天数），总组数为当天所有动作的组数合计', cols: [
     { k: 'd', zh: '日期', type: 'date' },
-    { k: 'sport', zh: '类型', type: 'text' },
-    { k: 'dur', zh: '时长(分)', type: 'num' },
-    { k: 'rpe', zh: 'RPE', type: 'num' },
-    { k: 'vol', zh: '容量', type: 'num' },
-    { k: 'au', zh: 'AU', type: 'num' },
-    { k: 'note', zh: '备注', type: 'text' } ] },
+    { k: 'sport', zh: '训练类型', type: 'text' },
+    { k: 'groups', zh: '总组数', type: 'num', calc: true },
+    { k: 'vol', zh: '总容量 kg·次', type: 'num' },
+    { k: 'note', zh: '动作构成与备注', type: 'text' } ] },
   body: { zh: '身体数据', cols: [
     { k: 'date', zh: '日期', type: 'date' },
     { k: 'weight', zh: '体重 kg', type: 'num' },
@@ -376,13 +695,39 @@ function fmtCell(c, row) {
   return (v === undefined || v === null || v === '') ? '—' : String(v);
 }
 
-function loadTabs() {
+/* ---- 二期未启用的空表（2026-12-11 P0c 修订） ----
+   这 5 张表原先被 HIDDEN_TABS 隐藏页签，导致概览「数据表」里 5 张零数据卡片点进来找不到页签、点了没反应。
+   现在页签一律全量渲染，只用「二期未启用」角标提示还没接数据；0 行也照常显示空表和「暂无数据」。
+   HIDDEN_TABS 保留为空数组，历史隐藏逻辑不再生效（变量名保留以兼容其它潜在引用）。 */
+var HIDDEN_TABS = [];
+var PHASE2_TABS = { members: 1, checkins: 1, devices: 1, compete: 1, feedbacks: 1 };
+
+function loadTabs(target) {
+  /* 下钻目标表：优先用调用方显式传入的 target，其次消费全局 WANT_TABLE，取到即清空 */
+  var want = target || WANT_TABLE || '';
+  WANT_TABLE = '';
   api('/api/admin/tables').then(function (list) {
-    $('ttabs').innerHTML = list.filter(function (t) { return TABLES[t.name]; }).map(function (t) {
-      return '<button data-t="' + t.name + '">' + TABLES[t.name].zh + '<i>' + t.count + '</i></button>';
+    window.TLIST = {};
+    list.forEach(function (t) { window.TLIST[t.name] = t; });
+    /* 页签全量渲染（含二期未启用的空表），保证概览每张卡片都能落到对应明细 */
+    var visible = list.filter(function (t) { return !!TABLES[t.name]; });
+    /* 下钻锁定：目标表直接成为当前激活表（0 行也进去，显示空表 + 暂无数据） */
+    if (want && TABLES[want]) dstate.table = want;
+    else if (!TABLES[dstate.table] || !visible.some(function (t) { return t.name === dstate.table; })) {
+      dstate.table = visible.length ? visible[0].name : 'sets';
+    }
+    $('ttabs').innerHTML = visible.map(function (t) {
+      /* 训练组页签同时给出「动作条目数 / 组明细合计」，训练记录页签给出「记录条数 = 训练天数」 */
+      var n = t.name === 'sets'
+        ? (t.rows + ' 条动作 / ' + t.count + ' 组')
+        : (t.name === 'records' ? (t.count + ' 条 = ' + t.count + ' 天') : (t.count + (t.unit || '')));
+      var p2 = !!PHASE2_TABS[t.name];
+      var tip = (TABLES[t.name].note || '') + (p2 ? '；二期未启用：当前 0 条数据，表结构与接口已就绪' : '');
+      return '<button' + (p2 ? ' class="p2"' : '') + ' data-t="' + t.name + '" title="' + tip + '">' +
+        TABLES[t.name].zh + (p2 ? '<em>二期未启用</em>' : '') + '<i>' + n + '</i></button>';
     }).join('');
     [].forEach.call($('ttabs').children, function (b) {
-      b.onclick = function () { dstate.table = b.getAttribute('data-t'); loadTabs2(); loadRows(); };
+      b.onclick = function () { pickTab(b.getAttribute('data-t')); };
     });
     if (!$('ttabs').children.length) return;
     loadTabs2();
@@ -390,15 +735,22 @@ function loadTabs() {
   });
   function loadTabs2() {
     [].forEach.call($('ttabs').children, function (b) {
-      b.className = b.getAttribute('data-t') === dstate.table ? 'on' : '';
+      b.className = (b.getAttribute('data-t') === dstate.table ? 'on' : '') +
+        (PHASE2_TABS[b.getAttribute('data-t')] ? ' p2' : '');
     });
   }
 }
 
 function loadRows() {
-  api('/api/admin/rows?table=' + dstate.table).then(function (j) {
+  var t = dstate.table;
+  api('/api/admin/rows?table=' + t).then(function (j) {
+    if (t !== dstate.table) return;            /* 期间切换了页签，丢弃过期响应，避免把别的表画到当前表上 */
     dstate.rows = j.rows || [];
     renderGrid();
+  }).catch(function () {
+    dstate.rows = [];
+    $('cnt').textContent = '加载「' + (TABLES[t] ? TABLES[t].zh : t) + '」失败，请刷新页面重试';
+    $('gridbox').innerHTML = '<div class="empty">数据加载失败（未显示其他表的数据，避免混淆）</div>';
   });
 }
 
@@ -409,9 +761,47 @@ function renderGrid() {
   if (q) rows = rows.filter(function (r) {
     return JSON.stringify(r.data).toLowerCase().indexOf(q) >= 0 || String(r.id).toLowerCase().indexOf(q) >= 0;
   });
-  $('cnt').textContent = '共 ' + rows.length + ' 行' + (q ? '（筛选自 ' + dstate.rows.length + '）' : '');
+  /* 口径提示：训练组显示「条目数 + 组数合计（= 概览累计训练组）」，训练记录显示「记录条数 = 训练天数」 */
+  var shownGroups = 0;
+  rows.forEach(function (r) {
+    var d = r.data || {};
+    if (Array.isArray(d.sets)) shownGroups += d.sets.length;
+    else if (d.groups != null) shownGroups += (+d.groups || 0);
+    else if (dstate.table !== 'sets' && d.note) {
+      var mm = String(d.note).match(/共\s*(\d+)\s*组/);
+      if (mm) shownGroups += +mm[1];
+    }
+  });
+  var cntTxt;
+  if (dstate.table === 'sets') {
+    cntTxt = '共 ' + rows.length + ' 条动作条目，合计 ' + shownGroups + ' 组' +
+      '（每条动作明细的组数见「组明细」列，逐行相加即概览「累计训练组」）';
+  } else if (dstate.table === 'records') {
+    cntTxt = '共 ' + rows.length + ' 条训练记录 = 累计训练天数 ' + rows.length + ' 天，总组数合计 ' + shownGroups + ' 组';
+  } else {
+    cntTxt = '共 ' + rows.length + ' 行' + (PHASE2_TABS[dstate.table] ? '（二期未启用，暂无数据；表结构 / 接口 / 下钻入口已就绪）' : '');
+  }
+  if (q) cntTxt += '（筛选自 ' + dstate.rows.length + ' 行）';
+  $('cnt').textContent = cntTxt;
   var box = $('gridbox');
-  if (!rows.length) { box.innerHTML = '<div class="empty">没有匹配的数据</div>'; return; }
+  if (!rows.length) {
+    var emptyTxt;
+    if (q) emptyTxt = '没有匹配的数据';
+    else if (PHASE2_TABS[dstate.table]) emptyTxt = '暂无数据（该表二期未启用，表结构、接口与下钻入口已就绪）';
+    else emptyTxt = '暂无数据';
+    /* 0 行也渲染真实空表：表头照常显示，表体一行「暂无数据」，避免只剩一句提示看不出表结构 */
+    var noteTxt = (cfg && cfg.note ? '（' + cfg.note + '）' : '');
+    if (cfg && cfg.json) {
+      box.innerHTML = '<table class="grid"><thead><tr><th>ID</th><th>内容预览</th><th class="op">操作</th></tr></thead>' +
+        '<tbody><tr class="norow"><td colspan="3" class="empty">' + emptyTxt + noteTxt + '</td></tr></tbody></table>';
+    } else {
+      var hd = cfg ? cfg.cols.map(function (c) { return c.zh; }).join('</th><th>') : '内容';
+      var span = cfg ? (cfg.cols.length + 1) : 1;
+      box.innerHTML = '<table class="grid"><thead><tr><th>' + hd + '</th><th class="op">操作</th></tr></thead>' +
+        '<tbody><tr class="norow"><td colspan="' + span + '" class="empty">' + emptyTxt + noteTxt + '</td></tr></tbody></table>';
+    }
+    return;
+  }
 
   if (cfg.json) {
     box.innerHTML = '<table class="grid"><thead><tr><th>ID</th><th>内容预览</th><th class="op">操作</th></tr></thead><tbody>' +
@@ -455,6 +845,7 @@ function openEditor(row) {
       JSON.stringify(data, null, 2).replace(/</g, '&lt;') + '</textarea></div>';
   } else {
     cfg.cols.forEach(function (c) {
+      if (c.calc) return;              /* 聚合出来的列（如训练记录总组数）不给输入框，避免手改后与训练组页签不一致 */
       var v = data[c.k];
       if (c.type === 'sets') {
         html += '<div class="frow"><label>组明细</label><div style="flex:1" id="f-sets">' +
@@ -546,7 +937,7 @@ function delRow(row) {
 }
 $('btn-add').onclick = function () { openEditor(null); };
 function exportTable(t) {
-  fetch('/api/export?table=' + encodeURIComponent(t), { credentials: 'same-origin' })
+  fetch(withToken('/api/export?table=' + encodeURIComponent(t)), { credentials: 'same-origin' })
     .then(function (r) { return r.text(); })
     .then(function (txt) {
       var body = txt.replace(/^\ufeff/, '').trim();
@@ -609,6 +1000,76 @@ function renderMList() {
   };
 }
 
+/* ---- 区域球可视化（不暴露原始坐标数组） ---- */
+var SPH_H = 1.75;   /* 参考身高，用于把比例换算成厘米显示 */
+function sphRowHtml(v, k) {
+  var d = (v && v.length >= 4) ? v : [0.10, 1.00, 0.02, 0.08];
+  var row = function (f, label, min, max, step, val) {
+    return '<div class="sw"><label>' + label + '</label>' +
+      '<input class="s-v" data-f="' + f + '" type="range" min="' + min + '" max="' + max +
+      '" step="' + step + '" value="' + val + '"><b class="s-t" data-f="' + f + '"></b></div>';
+  };
+  return '<div class="sph" data-k="' + k + '">' +
+    '<div class="sh"><span>区域球 ' + (k + 1) + '</span>' +
+    '<button class="sdel" type="button">移除</button></div>' +
+    row('x', '左右', 0.04, 0.30, 0.005, d[0]) +
+    row('y', '高度', 0.70, 1.45, 0.005, d[1]) +
+    row('z', '前后', -0.08, 0.07, 0.005, d[2]) +
+    row('r', '半径', 0.05, 0.16, 0.005, d[3]) +
+    '</div>';
+}
+function sphLabel(f, v) {
+  if (f === 'x') return '距中线 ' + Math.round(v * SPH_H * 100) + ' cm';
+  if (f === 'y') return '身高 ' + Math.round(v / SPH_H * 100) + '%';
+  if (f === 'z') return (v >= 0 ? '偏前 ' : '偏后 ') + Math.round(Math.abs(v) * SPH_H * 100) + ' cm';
+  return '直径 ' + Math.round(2 * v * SPH_H * 100) + ' cm';
+}
+function collectSpheres() {
+  var out = [];
+  [].forEach.call($('mc-spheres').querySelectorAll('.sph'), function (box) {
+    var v = {};
+    [].forEach.call(box.querySelectorAll('.s-v'), function (inp) { v[inp.getAttribute('data-f')] = +inp.value; });
+    out.push([+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3), +v.r.toFixed(3)]);
+  });
+  return out;
+}
+function refreshSphUI() {
+  [].forEach.call($('mc-spheres').querySelectorAll('.s-v'), function (inp) {
+    var f = inp.getAttribute('data-f');
+    var t = inp.parentNode.querySelector('.s-t');
+    if (t) t.textContent = sphLabel(f, +inp.value);
+  });
+  var n = $('mc-spheres').querySelectorAll('.sph').length;
+  if ($('mc-spherecnt')) $('mc-spherecnt').textContent = n ? '共 ' + n + ' 个区域球' : '未设置区域球（前台将不高亮该肌肉）';
+  /* 人体正面示意图：把球投影成点 */
+  var W = 140, H = 240, cx = W / 2, pm = H * 0.86 / SPH_H, base = H * 0.05;
+  var dots = collectSpheres().map(function (s, i) {
+    var left = cx + s[0] * pm, top = H - base - s[1] * pm, r = Math.max(4, s[3] * pm);
+    var common = 'width:' + (r * 2) + 'px;height:' + (r * 2) + 'px;left:' + left + 'px;top:' + top + 'px';
+    return '<i class="mcpv-dot" style="' + common + '"></i>' +
+      '<i class="mcpv-dot" style="' + common + ';left:' + (2 * cx - left) + 'px"></i>';
+  }).join('');
+  if ($('mc-dots')) $('mc-dots').innerHTML = dots;
+}
+function bindSpheres() {
+  [].forEach.call($('mc-spheres').querySelectorAll('.s-v'), function (inp) {
+    inp.oninput = refreshSphUI;
+  });
+  [].forEach.call($('mc-spheres').querySelectorAll('.sdel'), function (b) {
+    b.onclick = function () {
+      b.closest('.sph').remove();
+      renumberSpheres();
+      refreshSphUI();
+    };
+  });
+}
+function renumberSpheres() {
+  [].forEach.call($('mc-spheres').querySelectorAll('.sph'), function (box, i) {
+    box.setAttribute('data-k', i);
+    box.querySelector('.sh span').textContent = '区域球 ' + (i + 1);
+  });
+}
+
 function openMuscleEditor(i) {
   var m = MCFG.muscles[i];
   var st = m.status || {};
@@ -621,8 +1082,16 @@ function openMuscleEditor(i) {
     '<div class="frow"><label>疲劳度</label><input id="mc-fatigue" type="range" min="0" max="100" value="' + (st.fatigue || 0) + '">' +
     '<span class="fatigueVal" id="mc-fatv">' + (st.fatigue || 0) + '</span></div>' +
     '<div class="frow"><label>状态说明</label><textarea id="mc-note">' + esc(st.note || '') + '</textarea></div>' +
-    '<div class="frow"><label>区域球</label><textarea id="mc-region" spellcheck="false" title="物体空间 [x,y,z,半径]，x 自动左右镜像">' +
-    JSON.stringify(m.region || []) + '</textarea></div>' +
+    '<div class="frow" style="align-items:flex-start"><label style="padding-top:8px">区域球</label>' +
+    '<div style="flex:1;min-width:0">' +
+    '<div class="mcpv" id="mc-prev"><span class="mcpv-lbl">人体正面示意</span><i class="mcpv-body"></i><div id="mc-dots"></div></div>' +
+    '<div id="mc-spheres"></div>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-top:4px">' +
+    '<button class="btn" id="mc-addsphere" type="button">＋ 添加区域球</button>' +
+    '<span class="cnt" id="mc-spherecnt"></span></div>' +
+    '<p class="cnt" style="margin-top:6px;line-height:1.7">区域球用于前台 3D 肌肉高亮定位，拖动滑块即可，左侧数值自动左右镜像；' +
+    '高亮点为该区域球在人体正面的投影位置与大小，左右各一个表示自动镜像。</p>' +
+    '</div></div>' +
     '<div class="exhead"><b>训练计划 · ' + exs.length + ' 个动作</b><button class="btn" id="mc-addex">＋ 添加动作</button></div>' +
     '<div id="mc-exs">' + exs.map(function (e, k) { return exRowHtml(e, k); }).join('') + '</div>' +
     '<div class="mfoot"><button class="btn danger" id="mc-del">删除此肌肉</button>' +
@@ -632,6 +1101,17 @@ function openMuscleEditor(i) {
   $('modal').className = 'on';
 
   $('mc-fatigue').oninput = function () { $('mc-fatv').textContent = this.value; };
+
+  /* 区域球：滑块可视化编辑，内部仍存 [x,y,z,r] */
+  $('mc-spheres').innerHTML = (m.region || []).map(function (r, k) { return sphRowHtml(r, k); }).join('');
+  bindSpheres();
+  refreshSphUI();
+  $('mc-addsphere').onclick = function () {
+    var k = $('mc-spheres').querySelectorAll('.sph').length;
+    $('mc-spheres').insertAdjacentHTML('beforeend', sphRowHtml([0.10, 1.00, 0.02, 0.08], k));
+    bindSpheres();
+    refreshSphUI();
+  };
   $('mc-addex').onclick = function () {
     $('mc-exs').insertAdjacentHTML('beforeend', exRowHtml({ name: '', sets: '', weight: '', rest: '', tips: '', libId: '' }, $('mc-exs').children.length));
     bindExRows();
@@ -653,7 +1133,7 @@ function openMuscleEditor(i) {
   $('mc-save').onclick = function () {
     m.name = $('mc-name').value.trim() || m.name;
     m.en = $('mc-en').value.trim();
-    m.region = parseJsonSafe($('mc-region').value, m.region);
+    m.region = collectSpheres();
     m.status = { level: $('mc-level').value, fatigue: +$('mc-fatigue').value || 0, note: $('mc-note').value.trim() };
     var arr = [];
     [].forEach.call($('mc-exs').querySelectorAll('.exrow'), function (row) {
@@ -727,7 +1207,7 @@ var EX_TARGET_ZH = {
 var EX_BASE = 'static/exercises/';
 var EXDB = null, EXLOADED = false;
 var EXVID = {};             /* 动作ID → { url, ts } 外部导入视频 */
-var exState = { part: '全部', equip: '全部', onlyVid: false, shown: 48 };
+var exState = { part: '全部', equip: '全部', onlyVid: false, page: 1 };
 var EX_PAGE = 48;
 
 function exEmbed(url) {
@@ -782,11 +1262,11 @@ function loadExlib() {
     renderChips('expart-chips', ['全部'].concat(EX_PART_ORDER.filter(function (p) { return pc[p]; })),
       function (p) { return p === '全部' ? '全部' : (EX_PART_ZH[p] || p); },
       function (p) { return p === '全部' ? EXDB.length : (pc[p] || 0); },
-      function (p) { exState.part = p; exState.shown = EX_PAGE; syncChips(); renderExGrid(); });
+      function (p) { exState.part = p; exState.page = 1; syncChips(); renderExGrid(); });
     renderChips('exequip-chips', EX_EQUIP_FILTER,
       function (e) { return e; },
       function (e) { return e === '全部' ? EXDB.length : (ec[e] || 0); },
-      function (e) { exState.equip = e; exState.shown = EX_PAGE; syncChips(); renderExGrid(); });
+      function (e) { exState.equip = e; exState.page = 1; syncChips(); renderExGrid(); });
     syncChips();
     renderExGrid();
   }).catch(function () {
@@ -822,13 +1302,18 @@ function renderVidChip() {
   var n = Object.keys(EXVID).length;
   b.innerHTML = '🎬 已导入视频 <i>' + n + '</i>';
   b.className = exState.onlyVid ? 'on' : '';
-  b.onclick = function () { exState.onlyVid = !exState.onlyVid; exState.shown = EX_PAGE; renderVidChip(); renderExGrid(); };
+  b.onclick = function () { exState.onlyVid = !exState.onlyVid; exState.page = 1; renderVidChip(); renderExGrid(); };
   box.appendChild(b);
 }
 function renderExGrid() {
   var rows = exFiltered();
-  $('excnt').textContent = '共 ' + rows.length + ' 个动作';
-  var show = rows.slice(0, exState.shown);
+  var total = rows.length;
+  var pages = Math.max(1, Math.ceil(total / EX_PAGE));
+  if (exState.page > pages) exState.page = pages;
+  if (exState.page < 1) exState.page = 1;
+  var start = (exState.page - 1) * EX_PAGE;
+  var show = rows.slice(start, start + EX_PAGE);
+  $('excnt').textContent = '共 ' + total + ' 个动作 · 第 ' + exState.page + '/' + pages + ' 页';
   $('exgrid').innerHTML = show.map(function (x, i) {
     return '<div class="excard" data-i="' + i + '">' +
       '<img loading="lazy" src="' + EX_BASE + x.img + '" alt="">' +
@@ -839,10 +1324,60 @@ function renderExGrid() {
   [].forEach.call($('exgrid').querySelectorAll('.excard'), function (c) {
     c.onclick = function () { openExDetail(show[+c.getAttribute('data-i')]); };
   });
-  $('exmore').style.display = rows.length > exState.shown ? 'block' : 'none';
+  renderPager(pages, total);
 }
-$('exq').addEventListener('input', function () { exState.shown = EX_PAGE; renderExGrid(); });
-$('exmore').onclick = function () { exState.shown += EX_PAGE; renderExGrid(); };
+function renderPager(pages, total) {
+  var box = $('expager');
+  if (!box) return;
+  if (!total) { box.innerHTML = ''; return; }
+  var cur = exState.page;
+  var btn = function (p, txt, dis) {
+    return '<button data-p="' + p + '"' + (dis ? ' disabled' : '') + '>' + txt + '</button>';
+  };
+  var list = [];
+  list.push(btn(1, '首页', cur === 1));
+  list.push(btn(cur - 1, '上一页', cur === 1));
+  /* 页码窗口：当前页前后各 2 页，首尾固定 */
+  var set = {};
+  [1, pages, cur - 2, cur - 1, cur, cur + 1, cur + 2].forEach(function (p) {
+    if (p >= 1 && p <= pages) set[p] = 1;
+  });
+  var ks = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  var prev = 0;
+  ks.forEach(function (p) {
+    if (prev && p - prev > 1) list.push('<span style="color:var(--dim)">…</span>');
+    list.push('<button data-p="' + p + '"' + (p === cur ? ' class="on"' : '') + '>' + p + '</button>');
+    prev = p;
+  });
+  list.push(btn(cur + 1, '下一页', cur === pages));
+  list.push(btn(pages, '末页', cur === pages));
+  list.push('<span class="pjump">跳到<input id="expage-jump" type="text" inputmode="numeric" value="' + cur +
+    '">页 / 共 ' + pages + ' 页</span>');
+  box.innerHTML = list.join('');
+  [].forEach.call(box.querySelectorAll('button[data-p]'), function (b) {
+    b.onclick = function () {
+      var p = +b.getAttribute('data-p');
+      if (!p || p === exState.page) return;
+      exState.page = p;
+      renderExGrid();
+      document.getElementById('exgrid').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+  });
+  var jp = $('expage-jump');
+  if (jp) {
+    var go = function () {
+      var v = parseInt(jp.value, 10);
+      if (!v || v < 1 || v > pages) { jp.value = cur; return; }
+      if (v === exState.page) return;
+      exState.page = v;
+      renderExGrid();
+      document.getElementById('exgrid').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    jp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    jp.onchange = go;
+  }
+}
+$('exq').addEventListener('input', function () { exState.page = 1; renderExGrid(); });
 
 function openExDetail(x) {
   var steps = (x.desc || '—').split(/(?<=[。.])\s*/).filter(Boolean).map(function (s) { return '· ' + s; }).join('<br>');
@@ -895,27 +1430,251 @@ function saveExVideos(x) {
   });
 }
 
+/* ---- 动作视频总配置（exvideos）：键 = 动作库动作 ID（如 0001），只认前台真能取到的键 ---- */
+function openExVideoManager() {
+  function libMap() {
+    var m = {};
+    (EXDB || []).forEach(function (x) { if (x && x.id) m[x.id] = x; });
+    return m;
+  }
+  function body(kw) {
+    var m = libMap();
+    var all = EXDB || [];
+    var list = all.filter(function (x) {
+      if (!kw) return !!EXVID[x.id];
+      var hay = (x.id + ' ' + (x.zh || '') + ' ' + (x.name || '') + ' ' + (x.part || '')).toLowerCase();
+      return hay.indexOf(kw.toLowerCase()) >= 0;
+    }).slice(0, 40);
+    var invalid = Object.keys(EXVID).filter(function (k) { return !m[k]; });
+    var rows = list.map(function (x) {
+      var v = EXVID[x.id];
+      return '<div class="frow" style="align-items:center">' +
+        '<label style="width:150px" title="' + esc(x.name || '') + '">' + esc(x.zh || x.name) +
+        '<span class="cnt"> ' + x.id + '</span></label>' +
+        '<input class="ev-url" data-id="' + esc(x.id) + '" placeholder="留空=使用站点内置动图；可填 .mp4 / B站 / YouTube 链接" value="' +
+        esc(v ? v.url : '') + '">' +
+        '<span class="cnt" style="flex:none;width:64px;text-align:right">' + (v ? '已配置' : '未配置') + '</span></div>';
+    }).join('') || '<div class="empty" style="padding:14px 0">没有匹配的动作' + (kw ? '，换个关键词试试' : '，上方搜索动作后即可配置') + '</div>';
+    return '<p class="cnt" style="line-height:1.8;margin-bottom:10px">' +
+      '配置键必须是动作库里的动作 ID（如 0001）。前台只在动作详情按 ID 读取，键不对前台永远看不到。' +
+      '当前有效配置 ' + (Object.keys(EXVID).length - invalid.length) + ' 个' +
+      (invalid.length ? '，其中 <b style="color:var(--warn,#ffb020)">' + invalid.length + ' 条失效</b>（' + invalid.join('、') + '）' : '') +
+      '。留空表示使用站点内置动图。</p>' +
+      '<div class="frow"><input id="ev-q" placeholder="搜索动作（中文名 / 英文名 / ID）" value="' + esc(kw || '') + '"></div>' +
+      rows +
+      '<div class="mfoot"><button class="btn" id="ev-clean"' + (invalid.length ? '' : ' disabled') + '>清理失效 ' + invalid.length + ' 条</button>' +
+      '<span style="flex:1"></span>' +
+      '<button class="btn" id="ev-cancel">取消</button>' +
+      '<button class="btn primary" id="ev-save">保存本页</button></div>';
+  }
+  function bind(kw) {
+    $('ev-q').oninput = function () { redraw($('ev-q').value.trim()); };
+    $('ev-cancel').onclick = function () { $('modal').className = ''; };
+    $('ev-clean').onclick = function () {
+      var m = libMap(), next = {};
+      Object.keys(EXVID).forEach(function (k) { if (m[k]) next[k] = EXVID[k]; });
+      post('/api/content/set', { key: 'exvideos', data: next }).then(function (j) {
+        if (!j.ok) { toast('清理失败：' + (j.error || '')); return; }
+        EXVID = next; renderExGrid(); loadDash(); toast('已清理失效配置');
+        $('modal').className = ''; openExVideoManager();
+      });
+    };
+    $('ev-save').onclick = function () {
+      var next = {};
+      Object.keys(EXVID).forEach(function (k) { next[k] = EXVID[k]; });
+      var n = 0;
+      [].forEach.call($('mcard').querySelectorAll('.ev-url'), function (inp) {
+        var id = inp.getAttribute('data-id'), url = inp.value.trim();
+        if (url) { next[id] = { url: url, ts: (EXVID[id] && EXVID[id].ts) || Date.now() }; n++; }
+        else delete next[id];
+      });
+      post('/api/content/set', { key: 'exvideos', data: next }).then(function (j) {
+        if (!j.ok) { toast('保存失败：' + (j.error || '')); return; }
+        EXVID = next;
+        renderVidChip(); renderExGrid();
+        $('modal').className = '';
+        toast('已保存 · 本页配置 ' + n + ' 个');
+        if (typeof loadDash === 'function') loadDash();
+      });
+    };
+  }
+  function redraw(kw) {
+    $('mcard').innerHTML = '<h2>动作视频配置 <span>exvideos</span></h2>' + body(kw);
+    bind(kw);
+  }
+  $('modal').className = 'on';
+  $('modal').onclick = function (e) { if (e.target === $('modal')) $('modal').className = ''; };
+  redraw('');
+}
+
+
 /* ================= 设置 ================= */
 $('btn-pw').onclick = function () {
   post('/api/admin/password', { oldPassword: $('pw-old').value, nextPassword: $('pw-new').value })
     .then(function (j) {
-      if (j.ok) { toast('密码已修改'); $('pw-old').value = ''; $('pw-new').value = ''; }
+      if (j.ok) {
+        if (j.token) setToken(j.token);   /* 密码变更后服务端作废旧会话，换新 token */
+        toast('密码已修改'); $('pw-old').value = ''; $('pw-new').value = '';
+      }
       else toast('修改失败：' + (j.error || '未知错误'));
     });
 };
-$('exportlist').innerHTML = Object.keys(TABLES).map(function (t) {
-  return '<button class="btn" data-x="' + t + '">导出 ' + TABLES[t].zh + '</button>';
-}).join('');
-[].forEach.call($('exportlist').children, function (b) {
-  b.onclick = function () { exportTable(b.getAttribute('data-x')); };
-});
+/* 2026-12-11：系统设置里的「数据导出」8 个单项导出按钮已随区块一并移除（原 #exportlist 渲染与点击绑定），
+   导出统一由「数据管理」页 #btn-export 触发 exportTable(dstate.table)（当前表）。 */
 $('btn-logout').onclick = function () {
-  fetch('/api/logout', { method: 'POST' }).then(function () { location.reload(); });
+  fetch(withToken('/api/admin/logout'), { method: 'POST', headers: authHeaders() })
+    .then(function () { clearToken(); showLogin('已退出登录'); });
 };
 
+/* ================= 公告 / 站点设置 ================= */
+function openNoticeEditor() {
+  api('/api/admin/settings?key=notice').then(function (j) {
+    var d = (j && j.exists && j.data) || {};
+    var html = '<h2>编辑公告<span>前台首页展示</span></h2>' +
+      '<div class="frow"><label>公告标题</label><input id="nt-title" value="' + esc(d.title || '') + '"></div>' +
+      '<div class="frow"><label>公告内容</label><textarea id="nt-body" style="min-height:120px">' + esc(d.body || '') + '</textarea></div>' +
+      '<div class="frow"><label>是否显示</label><select id="nt-on"><option value="1"' + (d.on !== false ? ' selected' : '') + '>显示</option><option value="0"' + (d.on === false ? ' selected' : '') + '>隐藏</option></select></div>' +
+      '<div class="mfoot"><button class="btn" id="nt-cancel">取消</button><button class="btn primary" id="nt-save">保存公告</button></div>';
+    $('mcard').innerHTML = html; $('modal').className = 'on';
+    $('nt-cancel').onclick = function () { $('modal').className = ''; };
+    $('nt-save').onclick = function () {
+      var payload = { title: $('nt-title').value.trim(), body: $('nt-body').value.trim(), on: $('nt-on').value === '1' };
+      post('/api/admin/settings', { key: 'notice', data: payload }).then(function (r) {
+        if (r.ok) { toast('公告已保存'); $('modal').className = ''; loadSys(); }
+        else toast('保存失败：' + (r.error || ''));
+      });
+    };
+  }).catch(function () { toast('打开公告编辑失败：接口请求异常'); });
+}
+function openSettingsEditor() {
+  api('/api/admin/settings?key=settings').then(function (j) {
+    var d = (j && j.exists && j.data) || {};
+    var html = '<h2>编辑站点设置<span>全局配置</span></h2>' +
+      '<div class="frow"><label>站点名称</label><input id="st-name" value="' + esc(d.siteName || '') + '"></div>' +
+      '<div class="frow"><label>站点标语</label><input id="st-slogan" value="' + esc(d.slogan || '') + '"></div>' +
+      '<div class="frow"><label>演示数据</label><select id="st-demo"><option value="show"' + (d.demoHidden ? '' : ' selected') + '>展示</option><option value="hide"' + (d.demoHidden ? ' selected' : '') + '>隐藏</option></select></div>' +
+      '<div class="mfoot"><button class="btn" id="st-cancel">取消</button><button class="btn primary" id="st-save">保存设置</button></div>';
+    $('mcard').innerHTML = html; $('modal').className = 'on';
+    $('st-cancel').onclick = function () { $('modal').className = ''; };
+    $('st-save').onclick = function () {
+      var payload = { siteName: $('st-name').value.trim(), slogan: $('st-slogan').value.trim(), demoHidden: $('st-demo').value === 'hide' };
+      post('/api/admin/settings', { key: 'settings', data: payload }).then(function (r) {
+        if (r.ok) { toast('站点设置已保存'); $('modal').className = ''; loadSys(); }
+        else toast('保存失败：' + (r.error || ''));
+      });
+    };
+  }).catch(function () { toast('打开站点设置失败：接口请求异常'); });
+}
+$('btn-notice').onclick = openNoticeEditor;
+$('btn-settings').onclick = openSettingsEditor;
+/* 2026-12-11：$('btn-exv-sys').onclick = openExVideoManager; 已移除
+   （系统设置不再有动作视频入口，仅保留「动作库」#btn-exv 一处） */
+$('btn-exv').onclick = function () { if (!EXLOADED) loadExlib(); openExVideoManager(); };
+
+/* ================= 演示数据开关 / 清理 ================= */
+function refreshDemoStatus() {
+  api('/api/admin/demo').then(function (j) {
+    var st = $('sys-demo-status');
+    if (st) st.textContent = (j.enabled ? '演示数据展示中' : '演示数据已隐藏') + ' · 共 ' + (j.count || 0) + ' 条';
+    var btn = $('btn-demo-toggle');
+    if (btn) btn.textContent = j.enabled ? '隐藏演示数据' : '显示演示数据';
+  });
+}
+$('btn-demo-toggle').onclick = function () {
+  api('/api/admin/demo').then(function (j) {
+    var act = j.enabled ? 'hide' : 'show';
+    post('/api/admin/demo', { action: act }).then(function () { toast('已切换'); refreshDemoStatus(); loadDash(); });
+  });
+};
+$('btn-demo-clear').onclick = function () {
+  if (!confirm('清空全部 48 条演示数据？真实记录不受影响。')) return;
+  post('/api/admin/demo', { action: 'clear' }).then(function (j) {
+    toast('已清空 ' + (j.cleared || 0) + ' 条演示数据'); refreshDemoStatus(); loadDash(); loadTabs();
+  });
+};
+
+/* ================= 备份 / 恢复 ================= */
+function refreshBackups() {
+  api('/api/admin/backup').then(function (j) {
+    var list = j.list || [];
+    $('backuplist').innerHTML = list.length ? list.map(function (b) {
+      return '<div style="display:flex;align-items:center;gap:10px;font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.03)">' +
+        '<span style="flex:1;word-break:break-all">' + b.name + '</span>' +
+        '<span class="cnt">' + (b.size / 1024).toFixed(0) + ' KB · ' + new Date(b.mtime).toLocaleString('zh-CN') + '</span>' +
+        '<button class="btn" data-r="' + b.name + '" style="padding:4px 10px">恢复</button></div>';
+    }).join('') : '<span class="cnt">暂无备份</span>';
+    [].forEach.call($('backuplist').querySelectorAll('[data-r]'), function (btn) {
+      btn.onclick = function () {
+        var name = btn.getAttribute('data-r');
+        if (!confirm('恢复备份 ' + name + '？当前数据将被覆盖，恢复后需重启服务。')) return;
+        post('/api/admin/restore', { name: name }).then(function (r) {
+          if (r.ok) toast('已恢复，服务即将重启');
+          else toast('恢复失败：' + (r.error || ''));
+        });
+      };
+    });
+  });
+}
+$('btn-backup').onclick = function () {
+  post('/api/admin/backup', {}).then(function (j) { if (j.ok) { toast('已备份 ' + j.backup); refreshBackups(); } });
+};
+$('btn-backup-list').onclick = refreshBackups;
+
+/* ================= 操作日志 ================= */
+function refreshLogs() {
+  api('/api/admin/logs?limit=200').then(function (j) {
+    var logs = j.logs || [];
+    $('log-count').textContent = '共 ' + logs.length + ' 条';
+    var h = '<thead><tr><th>时间</th><th>账号</th><th>操作类型</th><th>目标</th><th>IP</th><th>详情</th></tr></thead><tbody>';
+    h += logs.map(function (l) {
+      return '<tr><td style="color:var(--dim);font-size:10.5px">' + new Date(l.created_at).toLocaleString('zh-CN') + '</td>' +
+        '<td>' + (l.account || '—') + '</td>' +
+        '<td>' + (l.action || '') + '</td><td>' + (l.target || '—') + '</td>' +
+        '<td style="color:var(--dim)">' + (l.ip || '') + '</td>' +
+        '<td style="color:var(--dim)">' + (l.detail || '') + '</td></tr>';
+    }).join('');
+    h += '</tbody>';
+    $('log-table').innerHTML = h;
+  });
+}
+$('btn-logs').onclick = refreshLogs;
+
+/* ================= 系统设置页加载 ================= */
+function loadSys() {
+  refreshDemoStatus();
+  refreshBackups();
+  refreshLogs();
+  refreshSysContent();
+}
+/* 站点内容三项状态汇总：公告 / 站点设置 / 动作视频 */
+function refreshSysContent() {
+  var st = $('sys-content-status');
+  Promise.all([
+    api('/api/admin/settings?key=notice').catch(function () { return {}; }),
+    api('/api/admin/settings?key=settings').catch(function () { return {}; }),
+    api('/api/content/get?name=exvideos').catch(function () { return {}; })
+  ]).then(function (r) {
+    var nv = (r[2] && r[2].data) ? Object.keys(r[2].data).length : 0;
+    if (st) {
+      st.textContent = '公告：' + (r[0] && r[0].exists ? '已配置' : '未配置') +
+        ' · 站点设置：' + (r[1] && r[1].exists ? '已配置' : '未配置') +
+        ' · 动作视频：' + (nv ? nv + ' 个已配置' : '未配置（走内置动图）');
+    }
+  });
+}
+
+
+
 /* ================= 启动 ================= */
-loadTabs();
-loadDash();
+/* 仅当已有有效会话时才加载数据；登录成功后 doLogin 会触发加载 */
+if (ADMIN_TOKEN) {
+  api('/api/admin/session').then(function (j) {
+    if (j.authed) { loadTabs(); loadDash(); }
+    else showLogin();
+  }).catch(function () { showLogin('无法连接服务，请刷新重试'); });
+} else {
+  showLogin();
+}
 </script>
 </body>
 </html>

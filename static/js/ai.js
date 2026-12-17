@@ -1,7 +1,7 @@
 /* FIT-TWIN · AI 教练建议与周报导出 */
 (function () {
   var FT = window.FitTwin, $ = function (i) { return document.getElementById(i); };
-  var CY = '#00E5FF', LM = '#7CFF3D', OR = '#FF6B3D', DIM = '#7D93AB';
+  var CY = '#2BF0B4', LM = '#6BFFD0', OR = '#FF6B3D', DIM = '#8B9095';
   var chart = null;
   var DIMS = ['负荷', '恢复', '结构', '身体', '计划'];
   var picked = { '负荷': true, '恢复': true, '结构': true, '身体': true, '计划': true };
@@ -20,6 +20,7 @@
   }
 
   function drawKpi() {
+    if (!$('k-new') || !$('quota')) return;   /* 非当前页（节点不存在）时不重绘，避免空节点报错 */
     var list = FT.aiSuggest().filter(function (s) { return picked[s.kind]; });
     var st = FT.aiState();
     var news = list.filter(function (s) { return !st[s.id]; }).length;
@@ -30,16 +31,20 @@
     $('k-hi').textContent = hi;
     $('k-au').textContent = (m.weekAu || 0).toLocaleString();
     $('k-rec').textContent = rv.score;
-    $('k-acwr').textContent = (m.acwr || 0).toFixed(2);
+    /* ACWR 只在近 28 天训练日 ≥4 时有效，否则如实显示数据不足，不给假比值 */
+    $('k-acwr').textContent = (m.acwrValid === false || !m.acwr) ? '数据不足' : (+m.acwr).toFixed(2);
     $('k-adopt').textContent = adopted;
+    var stX = (window.FT_STATS && FT_STATS.get) ? FT_STATS.get() : null;
+    var setSrc = (FT && FT.setsList) ? FT.setsList() : (window.FT_P ? window.FT_P.all() : []);
     $('quota').innerHTML =
-      '<span>数据来源</span><b>' + (window.FT_P ? window.FT_P.all().length + ' 条动作记录' : '本地') + '</b>' +
-      '<span>累计训练</span><b>' + (window.FT_P ? window.FT_P.uniqDates(window.FT_P.all()).length + ' 天' : '—') + '</b>' +
+      '<span>数据来源</span><b>' + (setSrc.length + ' 条动作记录') + '</b>' +
+      '<span>累计训练</span><b>' + (stX && stX.total ? (stX.total.sessions || 0) + ' 天' : '—') + '</b>' +
       '<span>已有 PR</span><b>' + (window.FT_P ? window.FT_P.allPR().length + ' 项' : '—') + '</b>' +
       '<span>已采纳 / 已忽略</span><b>' + adopted + ' / ' + (Object.keys(st).filter(function (k) { return st[k] === 'ignore'; }).length) + '</b>';
   }
 
   function drawAi() {
+    if (!$('f-tone') || !$('ai-list')) return;   /* 已离开 AI 页（节点不在）则不重绘 */
     var st = FT.aiState();
     var tone = TONES[parseInt($('f-tone').value, 10)];
     $('tone-tip').textContent = tone;
@@ -80,26 +85,42 @@
   }
 
   function drawReport() {
+    if (!$('rep-kv') || !$('rep-range') || !$('rep-tbl')) return;   /* 已离开 AI 页（节点不在）则不重绘 */
     var P = window.FT_P;
     var r = FT.weeklyReport();
-    $('rep-range').textContent = r.range[0] + ' ~ ' + r.range[1];
+    var st = (window.FT_STATS && FT_STATS.get) ? FT_STATS.get() : null;
+    /* 顶部窗口标签必须与 KPI 数值同窗口（本周一至今天），并注明下方明细表的近 7 天区间 */
+    var wkFrom = (st && st.range && st.range.weekStart) ? String(st.range.weekStart) : r.range[0];
+    var wkTo = (st && st.range && st.range.weekEnd) ? String(st.range.weekEnd) : r.range[1];
+    $('rep-range').textContent = '本周 ' + wkFrom + ' ~ ' + wkTo +
+      '　明细近 7 天 ' + r.range[0] + ' ~ ' + r.range[1];
     if (!P) { $('rep-kv').innerHTML = '<span>数据层未加载</span><b>—</b>'; return; }
 
     var from = P.daysAgo(6);
-    var list = P.all().filter(function (x) { return x.date >= from; });
+    var src = (FT && FT.setsList) ? FT.setsList() : P.all();
+    var list = src.filter(function (x) { return x.date >= from; });
     var dates = P.uniqDates(list);
     var vol = Math.round(list.reduce(function (a, b) { return a + P.volOf(b); }, 0));
     var setsN = list.reduce(function (a, b) { return a + b.sets.length; }, 0);
     var parts = P.byPart(7);
+    /* 统一口径：训练次数 / 组数 / 容量全部取 FT_STATS.week（与总览、身体数据页同源）
+       窗口＝本周一至今天；近 7 天明细仅用于下方表格展示 */
+    var weekFrom = (st && st.range && st.range.weekStart) ? String(st.range.weekStart) : from;
+    var weekList = src.filter(function (x) { return x.date >= weekFrom; });
+    if (st && st.week) {
+      dates = { length: st.week.sessions || 0 };
+      setsN = st.week.sets || 0;
+      vol = Math.round(st.week.volume || 0);
+    }
 
     /* 本周新产生的 PR：本周最佳 e1RM 超过本周之前的纪录 */
     var newPR = [];
     var seen = {};
-    list.forEach(function (e) { seen[e.ex] = 1; });
+    weekList.forEach(function (e) { seen[e.ex] = 1; });
     Object.keys(seen).forEach(function (id) {
-      var before = P.all().filter(function (x) { return x.ex === id && x.date < from; });
+      var before = P.all().filter(function (x) { return x.ex === id && x.date < weekFrom; });
       var prevBest = before.reduce(function (m, x) { return Math.max(m, P.bestE1(x)); }, 0);
-      var thisBest = list.filter(function (x) { return x.ex === id; })
+      var thisBest = weekList.filter(function (x) { return x.ex === id; })
         .reduce(function (m, x) { return Math.max(m, P.bestE1(x)); }, 0);
       if (thisBest > prevBest && prevBest > 0) newPR.push(P.exName(id) + ' +' + (thisBest - prevBest).toFixed(1) + 'kg');
     });
@@ -121,7 +142,7 @@
     });
     order.sort(function (a, b) { return a < b ? 1 : -1; });
     var h = '<thead><tr><th>日期</th><th>动作</th><th class="num">组</th><th class="num">容量</th></tr></thead><tbody>';
-    if (!order.length) h += '<tr><td colspan="4" style="color:' + DIM + '">本周还没有训练记录</td></tr>';
+    if (!order.length) h += '<tr><td colspan="4" style="color:' + DIM + '">近 7 天没有训练记录</td></tr>';
     order.forEach(function (d) {
       var items = byDay[d];
       h += '<tr><td>' + d.slice(5) + '</td><td>' + items.map(function (x) { return P.exName(x.ex); }).join('、') + '</td>' +
@@ -147,13 +168,13 @@
     chart.setOption({
       grid: { left: 44, right: 46, top: 30, bottom: 24 },
       legend: { right: 0, top: 0, textStyle: { color: DIM, fontSize: 10 }, itemWidth: 12, itemHeight: 8 },
-      tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(0,229,255,.3)', textStyle: { color: '#E8F4FF', fontSize: 11 } },
+      tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(43,240,178,.3)', textStyle: { color: '#F0F2F2', fontSize: 11 } },
       xAxis: axis({ type: 'category', data: xs, axisLabel: { color: DIM, fontSize: 9, interval: 1 } }),
       yAxis: [axis({ type: 'value', name: 'AU' }), axis({ type: 'value', name: '恢复', min: 20, max: 100, splitLine: { show: false } })],
       series: [
         {
           name: '日负荷', type: 'bar', data: au, barWidth: '52%',
-          itemStyle: { borderRadius: [3, 3, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(0,229,255,.9)' }, { offset: 1, color: 'rgba(0,229,255,.18)' }]) }
+          itemStyle: { borderRadius: [3, 3, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(43,240,178,.9)' }, { offset: 1, color: 'rgba(43,240,178,.18)' }]) }
         },
         { name: '恢复指数', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 4, data: rec, lineStyle: { color: LM, width: 2 }, itemStyle: { color: LM } }
       ]
@@ -181,6 +202,7 @@
     };
   }
 
+  /* 各 draw 内部均有节点存在性守卫，离页调用会安全空转 */
   function refresh() { drawKpi(); drawAi(); drawReport(); drawTrend(); }
 
   $('btn-gen').onclick = function () { refresh(); toast('已按当前维度重新生成 ' + FT.aiSuggest().filter(function (s) { return picked[s.kind]; }).length + ' 条建议'); };
@@ -239,7 +261,8 @@
         weekVolume: P ? P.weeklyVolume(1)[0] : null,
         weeklyVolume12: P ? P.weeklyVolume(12) : [],
         volumeByPart30d: P ? P.byPart(30) : [],
-        last7dSessions: P ? P.uniqDates(P.all().filter(function (x) { return x.date >= P.daysAgo(7); })).length : 0,
+        last7dSessions: (window.FT_STATS && FT_STATS.get && FT_STATS.get().last7) ? (FT_STATS.get().last7.sessions || 0)
+          : (P ? P.uniqDates(P.all().filter(function (x) { return x.date >= P.daysAgo(7); })).length : 0),
         todayPlan: sess ? { routine: sess.name, items: sess.items.map(function (it) {
           return { exercise: P.exName(it.ex), targetSets: it.sets, targetReps: it.reps, weightKg: it.w, doneSets: it.done.length };
         }) } : null,

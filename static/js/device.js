@@ -1,7 +1,7 @@
 /* FIT-TWIN · 穿戴与器械接入 */
 (function () {
   var FT = window.FitTwin, $ = function (i) { return document.getElementById(i); };
-  var CY = '#00E5FF', LM = '#7CFF3D', OR = '#FF6B3D', DIM = '#7D93AB';
+  var CY = '#2BF0B4', LM = '#6BFFD0', OR = '#FF6B3D', DIM = '#8B9095';
   var chart = null, timer = null, hourTimer = null;
 
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 1900); }
@@ -27,7 +27,7 @@
   function drawDevices() {
     var l = FT.deviceList();
     $('devgrid').innerHTML = l.map(function (d) {
-      var stMap = { connected: ['on', '已连接', LM], idle: ['idle', '待机', CY], offline: ['off', '离线', '#8A94A3'] };
+      var stMap = { connected: ['on', '已连接', LM], idle: ['idle', '待机', CY], offline: ['off', '离线', '#94989C'] };
       var st = stMap[d.status] || stMap.offline;
       var batTxt = d.battery == null ? '市电供电' : d.battery + '%';
       var batCls = d.battery != null && d.battery < 25 ? 'down' : '';
@@ -70,7 +70,7 @@
       var col = x.lv === 'ok' ? LM : x.lv === 'warn' ? OR : CY;
       var dev = (FT.deviceList().filter(function (d) { return d.id === x.dev; })[0] || {}).name || x.dev;
       return '<div><span class="mu">' + x.t + '</span> <span style="color:' + col + '">●</span> ' +
-        '<span style="color:#B9CBDC">[' + dev + ']</span> ' + x.msg + '</div>';
+        '<span style="color:#BFC4C8">[' + dev + ']</span> ' + x.msg + '</div>';
     }).join('');
   }
 
@@ -95,14 +95,14 @@
     }
     chart.setOption({
       grid: { left: 30, right: 10, top: 18, bottom: 22 },
-      tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(0,229,255,.3)', textStyle: { color: '#E8F4FF', fontSize: 11 } },
+      tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(43,240,178,.3)', textStyle: { color: '#F0F2F2', fontSize: 11 } },
       xAxis: axis({ type: 'category', data: hours, axisLabel: { color: DIM, fontSize: 9, interval: 1 } }),
       yAxis: axis({ type: 'value', name: '次' }),
       series: [{
         type: 'bar', data: data, barWidth: '54%',
         itemStyle: {
           borderRadius: [3, 3, 0, 0],
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: CY }, { offset: 1, color: 'rgba(0,229,255,.2)' }])
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: CY }, { offset: 1, color: 'rgba(43,240,178,.2)' }])
         }
       }]
     });

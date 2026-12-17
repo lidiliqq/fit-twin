@@ -44,41 +44,67 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0A121C, 6, 14);
+  scene.fog = new THREE.Fog(0x050A12, 6, 16);
 
   var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
 
-  scene.add(new THREE.HemisphereLight(0x9FB8CC, 0x1A222C, 0.85));
-  var key = new THREE.DirectionalLight(0xFFFFFF, 0.95);
+  /* 全息冷青灯光 */
+  scene.add(new THREE.HemisphereLight(0x9FD8E0, 0x0A141C, 0.75));
+  var key = new THREE.DirectionalLight(0xBFE9EE, 0.7);
   key.position.set(2.6, 4.2, 3.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
-  var fill = new THREE.DirectionalLight(0x5FA8D8, 0.30);
+  var fill = new THREE.DirectionalLight(0x6FD0D4, 0.35);
   fill.position.set(-3, 2.4, -2.6);
   scene.add(fill);
+  var rim = new THREE.DirectionalLight(0x5BC4C9, 0.5);
+  rim.position.set(0, 1.2, -3.5);
+  scene.add(rim);
 
-  /* 底座 */
+  /* 网格圆盘底座（全息投影台） */
   var pedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.52, 0.62, 0.025, 48),
-    new THREE.MeshStandardMaterial({ color: 0x101B26, metalness: 0.55, roughness: 0.42, emissive: 0x00303E, emissiveIntensity: 0.30 })
+    new THREE.CylinderGeometry(0.8, 0.88, 0.02, 64),
+    new THREE.MeshStandardMaterial({ color: 0x0B1A24, metalness: 0.5, roughness: 0.4, emissive: 0x00343E, emissiveIntensity: 0.5 })
   );
-  pedestal.position.y = 0.012;
+  pedestal.position.y = -0.02;
   pedestal.receiveShadow = true;
   scene.add(pedestal);
   var ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.62, 0.006, 10, 72),
-    new THREE.MeshBasicMaterial({ color: 0x00A8C8, transparent: true, opacity: 0.35 })
+    new THREE.TorusGeometry(0.9, 0.008, 10, 80),
+    new THREE.MeshBasicMaterial({ color: 0x6FD0D4, transparent: true, opacity: 0.5 })
   );
   ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.026;
+  ring.position.y = 0.01;
   scene.add(ring);
+  var ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.05, 0.005, 10, 80),
+    new THREE.MeshBasicMaterial({ color: 0x5BC4C9, transparent: true, opacity: 0.28 })
+  );
+  ring2.rotation.x = Math.PI / 2;
+  ring2.position.y = 0.005;
+  scene.add(ring2);
+
+  /* 粒子光点 */
+  var pGeo = new THREE.BufferGeometry();
+  var pCount = 120, pPos = new Float32Array(pCount * 3);
+  for (var pi = 0; pi < pCount; pi++) {
+    var pa = Math.random() * Math.PI * 2, prr = 0.4 + Math.random() * 1.6;
+    pPos[pi * 3] = Math.cos(pa) * prr;
+    pPos[pi * 3 + 1] = Math.random() * 2.8 - 0.1;
+    pPos[pi * 3 + 2] = Math.sin(pa) * prr;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+    color: 0x8FE8DF, size: 0.016, transparent: true, opacity: 0.6, depthWrite: false
+  }));
+  scene.add(particles);
 
   /* ---------- 高亮着色器（与动作手册同一套区域球机制） ---------- */
   var hlU = {
     uHlHover: { value: [] }, uHlSel: { value: [] },
-    uHlHoverCol: { value: new THREE.Color(0xFF6B3D) },
-    uHlSelCol: { value: new THREE.Color(0x00E5FF) }
+    uHlHoverCol: { value: new THREE.Color(0xFF8A4D) },
+    uHlSelCol: { value: new THREE.Color(0xFFC96B) }
   };
   for (var i = 0; i < 8; i++) {
     hlU.uHlHover.value.push(new THREE.Vector4(0, 0, 0, 0));
@@ -97,14 +123,20 @@
   loader.load('static/models/human-muscles-rigged.glb', function (gltf) {
     var model = gltf.scene;
     var mat = null, normalMap = null;
+    var meshList = [];
     model.traverse(function (o) {
       if (!o.isMesh) return;
+      meshList.push(o);
+    });
+    meshList.forEach(function (o) {
       var src = o.material;
       normalMap = src && src.normalMap ? src.normalMap : null;
       if (!mat) {
         mat = new THREE.MeshStandardMaterial({
-          color: 0x6B3A2C, roughness: 0.55, metalness: 0.06,
-          normalMap: normalMap, normalScale: new THREE.Vector2(0.85, 0.85), skinning: true
+          color: 0x1F4450, roughness: 0.55, metalness: 0.15,
+          emissive: 0x2E7D86, emissiveIntensity: 0.30,
+          normalMap: normalMap, normalScale: new THREE.Vector2(1.0, 1.0), skinning: true,
+          transparent: true, opacity: 0.92
         });
         mat.onBeforeCompile = function (shader) {
           shader.uniforms.uShorts = { value: new THREE.Color(0x0B121A) };
@@ -154,6 +186,12 @@
       o.castShadow = true;
       o.frustumCulled = false;
       anatomyMesh = o;
+      /* 叠加青蓝线框层 */
+      var wire = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
+        color: 0x7FE8DF, wireframe: true, transparent: true, opacity: 0.16
+      }));
+      wire.scale.setScalar(1.001);
+      o.add(wire);
     });
     model.position.set(0, 0, 0);
     scene.add(model);
@@ -175,6 +213,9 @@
           pick += '|pick2=' + (probePoint(lat.region[0]) || { id: 'miss' }).id;
           goalTheta = -0.35; theta = -0.35; updateCamera();
           pick += '|pick3=' + (probePoint(pec.region[0]) || { id: 'miss' }).id;
+          var cf = null;
+          CFG.muscles.forEach(function (m) { if (m.id === 'calf') cf = m; });
+          if (cf) pick += '|pick4=' + (probePoint(cf.region[0]) || { id: 'miss' }).id;
           document.title = 'MM-SELFCHECK' + pick;
         } catch (e) {
           document.title = 'MM-SELFCHECK-FAIL|' + e.message.slice(0, 60);
@@ -236,25 +277,30 @@
   /* ---------- 拾取：射线 × 区域球（模型固定于原点，物体空间=世界空间） ---------- */
   var ray = new THREE.Raycaster();
   var ndc = new THREE.Vector2();
+  var _pp = new THREE.Vector3();
   function pickMuscle(clientX, clientY) {
     if (!anatomyMesh) return null;
     var r = canvas.getBoundingClientRect();
-    ndc.x = ((clientX - r.left) / r.width) * 2 - 1;
-    ndc.y = -((clientY - r.top) / r.height) * 2 + 1;
-    ray.setFromCamera(ndc, camera);
-    var o = ray.ray.origin, d = ray.ray.direction;
-    var best = null, bestT = Infinity;
+    var px = clientX - r.left, py = clientY - r.top;
+    var halfH = r.height / 2;
+    var fovTan = Math.tan(camera.fov * Math.PI / 360);
+    var best = null, bestScore = Infinity;
     CFG.muscles.forEach(function (m) {
       (m.region || []).forEach(function (b) {
         var cx = b[0], cy = b[1], cz = b[2], rr = b[3];
-        /* x 镜像：两颗球都测，取近者 */
+        /* x 镜像：两颗球都测，取屏幕上更贴近点击点者 */
         [cx, -cx].forEach(function (bx) {
-          var vx = bx - o.x, vy = cy - o.y, vz = cz - o.z;
-          var t = vx * d.x + vy * d.y + vz * d.z;
-          if (t < 0.1) return;
-          var px = o.x + d.x * t - bx, py = o.y + d.y * t - cy, pz = o.z + d.z * t - cz;
-          var dist = Math.sqrt(px * px + py * py + pz * pz);
-          if (dist <= rr && t < bestT) { bestT = t; best = m; }
+          _pp.set(bx, cy, cz);
+          var dist = _pp.distanceTo(camera.position);
+          _pp.project(camera);
+          if (_pp.z > 1 || _pp.z < -1) return;
+          var sx = (_pp.x * 0.5 + 0.5) * r.width;
+          var sy = (-_pp.y * 0.5 + 0.5) * r.height;
+          var rpx = rr * halfH / (Math.max(dist, 0.01) * fovTan);
+          var d = Math.sqrt((sx - px) * (sx - px) + (sy - py) * (sy - py));
+          if (d > rpx) return;
+          var score = d / rpx;
+          if (score < bestScore) { bestScore = score; best = m; }
         });
       });
     });
@@ -378,10 +424,27 @@
   $('mm-p-close').onclick = closePanel;
   $('mm-p-exs').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="#library"]');
-    if (a) { location.hash = 'library'; }
+    if (a) {
+      /* 联动动作手册：把目标动作 id 交给手册，进入后自动定位并展开示范 */
+      var libId = a.getAttribute('data-lib') || '';
+      try { sessionStorage.setItem('fittwin_lib_focus', JSON.stringify({ id: libId, from: 'muscle', ts: Date.now() })); } catch (e2) {}
+      location.hash = 'library';
+    }
   });
 
   /* ---------- 尺寸与渲染循环 ---------- */
+  /* 泛光后处理（如果 UnrealBloomPass 可用） */
+  var composer = null;
+  if (window.THREE && THREE.UnrealBloomPass && THREE.EffectComposer) {
+    try {
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(800, 600), 0.7, 0.5, 0.85);
+      bloom.threshold = 0.4; bloom.strength = 0.35; bloom.radius = 0.5;
+      composer.addPass(bloom);
+    } catch (e) { composer = null; }
+  }
+
   function resize() {
     if (!view) return;
     var w = view.clientWidth || canvas.parentElement.clientWidth || 800;
@@ -389,6 +452,7 @@
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (composer) composer.setSize(w, h);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -398,8 +462,10 @@
     requestAnimationFrame(loop);
     var t = clock.getElapsedTime();
     updateCamera();
-    ring.material.opacity = 0.28 + 0.10 * Math.sin(t * 1.6);
-    renderer.render(scene, camera);
+    ring.material.opacity = 0.42 + 0.12 * Math.sin(t * 1.6);
+    ring2.material.opacity = 0.22 + 0.08 * Math.sin(t * 1.3 + 1.2);
+    particles.rotation.y += 0.0012;
+    if (composer) composer.render(); else renderer.render(scene, camera);
   })();
 
   /* ---------- 资源回收 ---------- */

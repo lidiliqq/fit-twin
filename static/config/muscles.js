@@ -49,6 +49,8 @@ window.FT_MUSCLE_CONFIG = {
         { name: '杠铃深蹲', sets: '4 组 × 8 次', weight: '60–70 kg', rest: '组间休息 90–120 秒', tips: '下蹲时髋膝同步折叠', libId: 'squat' }
       ] } },
 
+    { id: 'calf', name: '小腿三头肌（腓肠肌）', en: 'Gastrocnemius', region: [[0.118, 0.345, -0.045, 0.140]], status: { level: '良好', fatigue: 25, note: '下肢训练日只被顺带刺激，还没有单独安排踝跖屈训练，建议每周补两次提踵。' }, plan: { exercises: [{name:'杠铃站姿提踵',sets:'3 组×15次', weight:'40–50 kg', rest:'组间休息 45–60 秒', tips:'膝盖保持伸直，前脚掌踩在踏板边缘，顶端停顿 1 秒', libId:'1372'}, {name:'自重站姿提踵',sets:'3 组×20次', weight:'自重', rest:'组间休息 45 秒', tips:'下放到底感受小腿被拉长，不要靠弹震借力', libId:'1373'}]} },
+    { id: 'soleus', name: '比目鱼肌', en: 'Soleus', region: [[0.108, 0.210, -0.040, 0.120]], status: { level: '偏弱', fatigue: 20, note: '只有在屈膝状态下才更多参与，深蹲代替不了，建议加坐姿提踵做针对性刺激。' }, plan: { exercises: [{name:'杠铃坐姿提踵',sets:'3 组×15次', weight:'30–40 kg', rest:'组间休息 45–60 秒', tips:'坐姿屈膝，重量压在膝上方，全程控制下放速度', libId:'0088'}, {name:'杠铃站姿提踵',sets:'3 组×15次', weight:'40–50 kg', rest:'组间休息 45–60 秒', tips:'与站姿提踵轮换，兼顾快慢肌纤维', libId:'1372'}]} },
     { id: 'adductor', name: '内收肌群', en: 'Adductors',
       region: [[0.06, 0.72, 0.01, 0.09]],
       status: { level: '良好', fatigue: 25, note: '随深蹲间接训练，暂无单独安排必要。' },

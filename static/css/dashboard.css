@@ -1,27 +1,77 @@
 /* ============================================================
    FIT-TWIN · B 端数据看板总览 dashboard.css
-   深色专业运动科学风 · 低饱和青蓝 · Neumorphism 弱质感
-   背景 #0b1018 / 卡片 #111927 / 圆角 16px / 细弱渐变描边 / 低对比内阴影
+   高端运动科学数字孪生工作台 · 暖青 + 暗金 · 黑玻璃材质
+   背景 深石墨黑→暗蓝黑渐变 / 卡片 半透明黑玻璃 / 圆角 16px
    ============================================================ */
 
 /* 覆盖页面底色为主题背景 */
 #sh-view .dash{
-  --dash-bg:#0b1018; --dash-card:#111927; --dash-card-2:#131c2c;
-  --dash-cyan:#5cc4d8; --dash-cyan-soft:#7dd0e0;
-  --dash-ink:#e6eef4; --dash-dim:#6f8294; --dash-dim-2:#54667a;
-  --dash-line:rgba(124,160,182,.16);
-  --dash-stroke:linear-gradient(160deg,rgba(130,170,190,.28),rgba(130,170,190,.05) 40%,rgba(130,170,190,.16));
+  --dash-bg:#0b1016; --dash-card:rgba(17,24,34,.66); --dash-card-2:rgba(22,24,28,.55);
+  --dash-cyan:#2BD8A6; --dash-cyan-soft:#7fd4d8;
+  --dash-gold:#E3B26B; --dash-gold-soft:#d9b87e;
+  --dash-ink:#e7eef5; --dash-dim:#8D8A86; --dash-dim-2:#676460;
+  --dash-line:rgba(150,155,158,.14);
+  --dash-stroke:linear-gradient(160deg,rgba(130,150,152,.26),rgba(130,150,152,.05) 42%,rgba(201,161,95,.10));
   display:flex;flex-direction:column;gap:18px;padding:20px 22px 28px;
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 12% -8%,rgba(43,216,166,.06),transparent 60%),
+    radial-gradient(760px 460px at 92% 4%,rgba(201,161,95,.035),transparent 62%),
+    linear-gradient(175deg,#101215 0%,#060608 55%,#080d13 100%);
 }
+
+/* ============================================================
+   全息人体肌肉线框模型（数字孪生背景层，不遮挡内容）
+   ============================================================ */
+.holo-layer{
+  position:absolute;right:0;top:0;bottom:0;width:min(40vw,520px);
+  pointer-events:none;z-index:0;opacity:.95;
+}
+.holo-glow{
+  position:absolute;right:-20px;top:4%;width:460px;height:460px;
+  background:radial-gradient(circle,rgba(43,216,166,.16),rgba(43,216,166,.05) 45%,transparent 70%);
+  filter:blur(8px);border-radius:50%;
+}
+.holo-human{
+  position:absolute;right:26px;top:3%;height:72%;width:auto;max-width:240px;
+  animation:holoFloat 7s ease-in-out infinite;
+  filter:drop-shadow(0 0 9px rgba(43,216,166,.5)) drop-shadow(0 0 24px rgba(43,216,166,.22));
+}
+.holo-part{stroke-linecap:round;stroke-linejoin:round}
+.holo-grid{
+  position:absolute;right:0;bottom:3%;width:96%;height:120px;opacity:.5;
+}
+.holo-particles{
+  position:absolute;right:12%;top:16%;width:200px;height:400px;
+  background-image:
+    radial-gradient(circle,#8fe8df 1px,transparent 1.4px),
+    radial-gradient(circle,#2BD8A6 1px,transparent 1.4px),
+    radial-gradient(circle,#8fe8df 1px,transparent 1.4px);
+  background-size:120px 120px,160px 160px,90px 90px;
+  background-position:0 0,40px 70px,20px 130px;
+  background-repeat:no-repeat;
+  opacity:.5;animation:holoDrift 9s ease-in-out infinite;
+}
+@keyframes holoFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-10px) scale(1.015)}
+}
+@keyframes holoDrift{
+  0%,100%{transform:translateY(0);opacity:.45}
+  50%{transform:translateY(-16px);opacity:.62}
+}
+/* 内容卡片抬到全息层之上 */
+.dash-hero,.dash-main,.dash-entries-card,.dash-bottom{position:relative;z-index:1}
 
 /* ---------- 顶部问候 ---------- */
 .dash-hero{
   display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
   padding:28px 30px 26px;border-radius:16px;position:relative;
-  background:linear-gradient(165deg,#131c2c 0%,#0f1722 55%,#0c121b 100%);
+  background:linear-gradient(165deg,rgba(22,24,28,.6) 0%,rgba(14,20,28,.55) 55%,rgba(11,16,23,.55) 100%);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid transparent;
   background-clip:padding-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 10px 30px -18px rgba(0,0,0,.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 12px 30px -20px rgba(0,0,0,.7);
 }
 .dash-hero::before{
   content:'';position:absolute;inset:0;border-radius:16px;padding:1px;
@@ -35,29 +85,32 @@
 .dash-hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
 .dash-ds{font-size:10.5px;color:var(--dash-dim);letter-spacing:.6px;padding:6px 14px;
   border:1px solid var(--dash-line);border-radius:999px;background:rgba(11,16,24,.5)}
-.dash-ds.on{color:#9cdbe6;border-color:rgba(156,219,230,.3)}
+.dash-ds.on{color:#8fd4d6;border-color:rgba(143,212,214,.3)}
 
 /* ---------- KPI（顶部内联小指标） ---------- */
 .dash-kpis{display:flex;gap:10px}
 .dash-kpis .kpi{min-width:96px;padding:12px 16px;border-radius:12px;
-  background:rgba(11,16,24,.55);border:1px solid var(--dash-line);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+  background:rgba(11,16,24,.5);border:1px solid var(--dash-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .dash-kpis .kpi label{display:block;font-size:10px;letter-spacing:1.2px;color:var(--dash-dim-2)}
 .dash-kpis .kpi b{font-size:24px;font-weight:700;color:var(--dash-ink);font-variant-numeric:tabular-nums;line-height:1.2}
 .dash-kpis .kpi i{font-size:10px;color:var(--dash-dim);font-style:normal;margin-left:3px}
 .dash-kpis .kpi.key b{color:var(--dash-cyan)}
-.dash-kpis .kpi.ok b{color:#9cdbe6}
+.dash-kpis .kpi.ok b{color:var(--dash-gold-soft)}
 
 /* ---------- 主体网格 ---------- */
-.dash-main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.dash-main{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.dash-left{display:flex;flex-direction:column;gap:18px;min-width:0}
+.dash-right{display:flex;flex-direction:column;gap:18px;min-width:0}
 
-/* ---------- 卡片通用 ---------- */
+/* ---------- 卡片通用（半透明黑玻璃材质） ---------- */
 .dash-card{
   padding:22px 24px;border-radius:16px;position:relative;
-  background:linear-gradient(170deg,var(--dash-card-2),var(--dash-card) 55%);
+  background:linear-gradient(170deg,rgba(22,24,28,.62),rgba(14,20,28,.58) 58%);
+  backdrop-filter:blur(14px) saturate(1.05);-webkit-backdrop-filter:blur(14px) saturate(1.05);
   border:1px solid transparent;background-clip:padding-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035), inset 0 0 0 1px rgba(255,255,255,.012),
-             0 12px 28px -22px rgba(0,0,0,.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 0 1px rgba(255,255,255,.012),
+             0 14px 30px -24px rgba(0,0,0,.75);
 }
 .dash-card::before{
   content:'';position:absolute;inset:0;border-radius:16px;padding:1px;
@@ -68,32 +121,55 @@
   display:flex;justify-content:space-between;align-items:center}
 .dash-card h3 em{font-style:normal;font-size:10.5px;color:var(--dash-dim);letter-spacing:.5px;font-weight:400}
 
-/* ---------- 今日训练（视觉重心） ---------- */
-.dash-today-card h3{margin-bottom:18px}
+/* ---------- 今日训练（视觉主角 · 横跨顶部英雄卡） ---------- */
+.dash-today-card{margin-bottom:18px}
+.dash-today-card .dt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dash-today-card .dt-head h3{margin-bottom:0;font-size:13px}
+.dash-today-card .dt-more{font-size:11px;color:var(--dash-cyan);text-decoration:none;letter-spacing:.3px;
+  opacity:.75;transition:.15s}
+.dash-today-card .dt-more:hover{opacity:1;text-shadow:0 0 8px rgba(43,216,166,.4)}
+.dash-today-card .dt-head h3::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--dash-cyan);margin-right:8px;box-shadow:0 0 10px rgba(43,216,166,.7);vertical-align:1px}
 .dash-today-idle{display:flex;flex-direction:column;gap:8px}
-.dash-today-idle .dt-name{font-size:19px;font-weight:700;color:var(--dash-ink);letter-spacing:.5px}
-.dash-today-idle .dt-acts{font-size:12.5px;color:var(--dash-dim);line-height:1.7}
-.dash-today-idle .btnrow{margin-top:18px}
+.dash-today-idle .dt-name{font-size:22px;font-weight:700;color:var(--dash-ink);letter-spacing:.5px}
+.dash-today-idle .dt-acts{font-size:13px;color:var(--dash-dim);line-height:1.7}
+.dash-today-idle .btnrow{margin-top:16px;display:flex;gap:10px}
+/* 主按钮：深黑金属底 + 暖青边框 + 微弱暗金内光（主角强调） */
 .dash-today-idle .btnrow .primary{
-  width:100%;padding:14px 20px;font-size:14px;font-weight:700;letter-spacing:.5px;
-  border-radius:12px;color:#06141a;border:none;cursor:pointer;
-  background:linear-gradient(135deg,#5cc4d8,#7dd0e0);
-  box-shadow:0 8px 22px -10px rgba(92,196,216,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  flex:1;padding:15px 20px;font-size:15px;font-weight:700;letter-spacing:.5px;
+  border-radius:12px;color:#eaf5f4;border:1px solid rgba(43,216,166,.6);cursor:pointer;
+  background:linear-gradient(160deg,rgba(22,24,28,.95),rgba(12,18,25,.94));
+  box-shadow:inset 0 0 24px rgba(201,161,95,.10), inset 0 1px 0 rgba(255,255,255,.07),
+             0 10px 28px -12px rgba(0,0,0,.8), 0 0 18px -4px rgba(43,216,166,.25);
   transition:.18s;
 }
-.dash-today-idle .btnrow .primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px -10px rgba(92,196,216,.55), inset 0 1px 0 rgba(255,255,255,.4)}
+.dash-today-idle .btnrow .primary:hover{transform:translateY(-1px);
+  border-color:rgba(43,216,166,.85);box-shadow:inset 0 0 30px rgba(201,161,95,.16), inset 0 1px 0 rgba(255,255,255,.09),
+             0 14px 32px -14px rgba(0,0,0,.85), 0 0 26px -4px rgba(43,216,166,.4)}
 .dt-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--dash-line);
   border-radius:11px;margin-bottom:8px;background:rgba(11,16,24,.4);font-size:13px}
 .dt-row b{font-weight:600;color:var(--dash-ink)}
 .dt-row .dt-cnt{margin-left:auto;font-size:11px;color:var(--dash-dim);font-variant-numeric:tabular-nums}
-.dt-row.done b{color:#9cdbe6}
+.dt-row.done b{color:var(--dash-cyan-soft)}
 .dt-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14);flex:none}
 .dt-row .btnrow{margin-top:12px}
 .dt-row + .btnrow{margin-top:14px}
 #d-today .btnrow{margin-top:16px}
-#d-today .btnrow .primary{padding:12px 20px;font-size:13.5px;font-weight:700;border-radius:11px;
-  color:#06141a;border:none;background:linear-gradient(135deg,#5cc4d8,#7dd0e0);
-  box-shadow:0 8px 20px -10px rgba(92,196,216,.4)}
+#d-today .btnrow .primary{padding:13px 20px;font-size:14px;font-weight:700;border-radius:11px;
+  color:#eaf5f4;border:1px solid rgba(43,216,166,.5);
+  background:linear-gradient(160deg,rgba(24,32,42,.9),rgba(10,15,21,.92));
+  box-shadow:inset 0 0 20px rgba(201,161,95,.07), inset 0 1px 0 rgba(255,255,255,.05)}
+
+/* ---------- 全息人体模型（数字孪生 · 装饰弱化） ---------- */
+.dash-holo-card{overflow:hidden;padding:14px 16px 12px}
+.holo-stage{position:relative;height:360px;border-radius:12px;
+  background:
+    radial-gradient(120% 80% at 50% 30%,rgba(43,216,166,.10),transparent 60%),
+    linear-gradient(180deg,rgba(16,24,34,.5),rgba(10,15,21,.4));
+  overflow:hidden}
+.holo-stage canvas{width:100%;height:100%;display:block}
+.holo-hint{position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:1.5px;
+  color:rgba(127,212,216,.55);pointer-events:none}
 
 /* ---------- 身体恢复仪表盘 ---------- */
 .dash-recovery-card h3{margin-bottom:20px}
@@ -101,35 +177,42 @@
 .dash-ring-wrap{position:relative;width:150px;height:150px;flex:none}
 .dash-ring{width:150px;height:150px;transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:rgba(255,255,255,.05);stroke-width:11}
-.ring-fg{fill:none;stroke:var(--dash-cyan);stroke-width:11;stroke-linecap:round;
-  transition:stroke-dashoffset .7s ease,stroke .3s;filter:drop-shadow(0 0 6px rgba(92,196,216,.35))}
+/* 低饱和青绿渐变仪表环 */
+.ring-fg{fill:none;stroke:url(#ring-grad);stroke-width:11;stroke-linecap:round;
+  transition:stroke-dashoffset .7s ease,stroke .3s;filter:drop-shadow(0 0 6px rgba(43,216,166,.28))}
 .dash-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.dash-ring-txt b{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dash-ink);line-height:1}
+.dash-ring-txt b{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dash-ink);line-height:1;
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:-1px}
 .dash-ring-txt span{font-size:11px;color:var(--dash-dim);letter-spacing:1.5px;margin-top:8px}
 .dash-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
 .dash-metric{display:flex;flex-direction:column;gap:4px;padding:13px 14px;border:1px solid var(--dash-line);
   border-radius:12px;background:rgba(11,16,24,.4)}
 .dash-metric span{font-size:10.5px;color:var(--dash-dim-2);letter-spacing:.5px}
-.dash-metric b{font-size:16px;font-weight:600;color:var(--dash-ink);font-variant-numeric:tabular-nums}
+.dash-metric b{font-size:16px;font-weight:600;color:var(--dash-ink);font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
 
-/* ---------- 快捷入口 ---------- */
-.dash-entries-card h3{margin-bottom:18px}
-.dash-entries{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.dash-entry{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px 16px;
-  border:1px solid var(--dash-line);border-radius:14px;background:rgba(11,16,24,.4);
-  cursor:pointer;transition:.18s;text-decoration:none;color:inherit;position:relative}
-.dash-entry:hover{border-color:rgba(92,196,216,.4);background:rgba(92,196,216,.05);transform:translateY(-2px);
+/* ---------- 快捷入口（左列内 · 纵向紧凑列表） ---------- */
+.dash-entries-card h3{margin-bottom:14px}
+.dash-entries{display:flex;flex-direction:column;gap:10px}
+.dash-entry{display:flex;align-items:center;gap:14px;padding:13px 14px;
+  border:1px solid var(--dash-line);border-radius:12px;background:rgba(11,16,24,.4);
+  cursor:pointer;transition:.18s;text-decoration:none;color:inherit;position:relative;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dash-entry:hover{border-color:rgba(43,216,166,.4);background:rgba(43,216,166,.05);transform:translateX(2px);
   box-shadow:0 12px 26px -16px rgba(0,0,0,.7)}
 .dash-entry i{font-style:normal;color:var(--dash-cyan);
-  width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(92,196,216,.28);border-radius:11px;background:rgba(92,196,216,.07)}
-.dash-entry i svg{width:21px;height:21px;display:block}
+  width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(43,216,166,.28);border-radius:10px;background:rgba(43,216,166,.07)}
+.dash-entry i svg{width:20px;height:20px;display:block}
 .dash-entry .de-bd{display:flex;flex-direction:column;gap:3px;min-width:0}
 .dash-entry .de-bd b{font-size:14px;font-weight:600;color:var(--dash-ink);letter-spacing:.5px}
 .dash-entry .de-bd span{font-size:11px;color:var(--dash-dim);line-height:1.5}
-.dash-entry .de-arrow{position:absolute;top:16px;right:14px;color:var(--dash-dim-2);font-size:18px;
-  opacity:0;transition:.18s}
+.dash-entry .de-arrow{position:absolute;top:50%;right:14px;transform:translateY(-50%);
+  color:var(--dash-dim-2);font-size:18px;opacity:0;transition:.18s}
 .dash-entry:hover .de-arrow{opacity:1;color:var(--dash-cyan)}
+/* 特色功能（3D训练室/AI教练/肌肉图谱）暖青微高亮 */
+.dash-entry.featured i{color:#7fd4d8;border-color:rgba(43,216,166,.42);background:rgba(43,216,166,.1)}
+.dash-entry.featured:hover{border-color:rgba(43,216,166,.5);background:rgba(43,216,166,.08)}
 
 /* ---------- 底部弱化区 ---------- */
 .dash-bottom{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
@@ -153,12 +236,45 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 1000px) {
   .dash-main,.dash-bottom{grid-template-columns:1fr}
-  .dash-entries{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width: 680px) {
-  .dash-entries{grid-template-columns:repeat(2,1fr)}
   .dash-body{flex-direction:column;align-items:flex-start}
   .dash-hero{flex-direction:column;align-items:flex-start}
   .dash-hero-right{align-items:flex-start}
   .dash-kpis{flex-wrap:wrap}
 }
+
+/* ---------- 站点公告条（后台「编辑公告」保存后前台展示） ---------- */
+.site-notice{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:0 0 16px;padding:12px 16px;border-radius:12px;
+  border:1px solid rgba(43,216,166,.26);
+  background:linear-gradient(90deg,rgba(43,216,166,.09),rgba(43,216,166,.015));
+}
+.site-notice[hidden]{display:none}
+.site-notice b{
+  flex:none;font-size:11.5px;font-weight:600;letter-spacing:.06em;
+  color:#2BD8A6;white-space:nowrap;padding-top:1px;
+}
+.site-notice p{margin:0;font-size:12.5px;line-height:1.6;color:#B3B0AC;overflow-wrap:anywhere}
+
+/* ---------- 训练结构卡（替代全息模型，信息型） ---------- */
+.dash-struct-card{padding:16px 16px 14px}
+.dash-struct{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.dash-struct-row{display:grid;grid-template-columns:1fr;gap:6px}
+.dash-struct-row .l{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dash-ink,#e8eef2)}
+.dash-struct-row .l b{font-weight:600;letter-spacing:.2px}
+.dash-struct-row .l span{font-size:11px;color:var(--dash-dim,#8b98a5);font-variant-numeric:tabular-nums}
+.dash-struct-row .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.dash-struct-row .bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,rgba(43,216,166,.55),rgba(232,180,92,.75))}
+.dash-struct-row .v{font-size:10.5px;color:var(--dash-dim,#8b98a5);font-variant-numeric:tabular-nums}
+.dash-struct-empty{font-size:11.5px;color:var(--dash-dim,#8b98a5);line-height:1.7}
+/* 关闭科幻装饰背景层 */
+.holo-layer{display:none !important}
+
+/* 总览：左右两列等高对齐，消除卡片底部参差 */
+.dash-main{align-items:stretch}
+.dash-left,.dash-right{height:100%}
+.dash-left>*:last-child,.dash-right>*:last-child{flex:1 1 auto}
+.dash-bottom{align-items:stretch}

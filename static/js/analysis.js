@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 /* ===== FIT-TWIN 训练分析视图 · 数据层 ===== */
-const C = { cyan:'#00E5FF', green:'#7CFF3D', warn:'#FF6B3D', dim:'#6E8199', txt:'#DCE8F5' };
+const C = { cyan:'#2BF0B4', green:'#6BFFD0', warn:'#FF6B3D', dim:'#868B90', txt:'#E7E9EA' };
 
 /* --- 六类运动目录 Category --- */
 const CATEGORIES = [
@@ -142,9 +142,9 @@ function acwrTag(v){
 /* ===== 图表公共配置 ===== */
 const gridBase = { left:46, right:18, top:26, bottom:32 };
 const axisStyle = {
-  axisLine:{ lineStyle:{ color:'rgba(0,229,255,.2)' } },
+  axisLine:{ lineStyle:{ color:'rgba(43,240,178,.2)' } },
   axisLabel:{ color:C.dim, fontSize:10, fontFamily:'Consolas' },
-  splitLine:{ lineStyle:{ color:'rgba(0,229,255,.07)' } }
+  splitLine:{ lineStyle:{ color:'rgba(43,240,178,.07)' } }
 };
 function initChart(id){
   const el = document.getElementById(id);
@@ -179,16 +179,16 @@ function renderVolChart(){
   c.setOption({
     grid:{ ...gridBase, left:52 },
     tooltip:{ trigger:'axis', backgroundColor:'rgba(5,10,18,.94)',
-      borderColor:'rgba(0,229,255,.35)', textStyle:{ color:C.txt, fontSize:11 } },
+      borderColor:'rgba(43,240,178,.35)', textStyle:{ color:C.txt, fontSize:11 } },
     xAxis:{ type:'category', data:m.d28.map(d=>d.slice(5)), ...axisStyle, boundaryGap:false,
       axisLabel:{ ...axisStyle.axisLabel, interval:3 } },
     yAxis:{ type:'value', ...axisStyle },
     series:[{
       name:'日负荷 AU', type:'line', data:m.daily, smooth:true, symbol:'circle', symbolSize:4,
-      lineStyle:{ width:2, color:C.cyan, shadowColor:'rgba(0,229,255,.6)', shadowBlur:10 },
+      lineStyle:{ width:2, color:C.cyan, shadowColor:'rgba(43,240,178,.6)', shadowBlur:10 },
       itemStyle:{ color:C.cyan },
       areaStyle:{ color:new echarts.graphic.LinearGradient(0,0,0,1,[
-        { offset:0, color:'rgba(0,229,255,.34)' },{ offset:1, color:'rgba(0,229,255,0)' }]) }
+        { offset:0, color:'rgba(43,240,178,.34)' },{ offset:1, color:'rgba(43,240,178,0)' }]) }
     },{
       name:'7日均线', type:'line', smooth:true, symbol:'none',
       data:m.daily.map((_,i,a)=>{
@@ -211,16 +211,16 @@ function renderAcwrChart(){
   c.setOption({
     grid:{ ...gridBase, left:44 },
     tooltip:{ trigger:'axis', backgroundColor:'rgba(5,10,18,.94)',
-      borderColor:'rgba(0,229,255,.35)', textStyle:{ color:C.txt, fontSize:11 } },
+      borderColor:'rgba(43,240,178,.35)', textStyle:{ color:C.txt, fontSize:11 } },
     xAxis:{ type:'category', data:m.d28.map(d=>d.slice(5)), ...axisStyle,
       axisLabel:{ ...axisStyle.axisLabel, interval:3 } },
     yAxis:{ type:'value', min:0, max:2, ...axisStyle },
     series:[{
       name:'ACWR', type:'line', data:acwrSeries, smooth:true, connectNulls:true,
       symbol:'circle', symbolSize:3,
-      lineStyle:{ width:2, color:C.green, shadowColor:'rgba(124,255,61,.55)', shadowBlur:12 },
+      lineStyle:{ width:2, color:C.green, shadowColor:'rgba(107,255,208,.55)', shadowBlur:12 },
       itemStyle:{ color:C.green },
-      markArea:{ silent:true, itemStyle:{ color:'rgba(124,255,61,.07)' },
+      markArea:{ silent:true, itemStyle:{ color:'rgba(107,255,208,.07)' },
         data:[[{ yAxis:0.8 },{ yAxis:1.3 }]] },
       markLine:{ silent:true, symbol:'none',
         lineStyle:{ color:'rgba(255,107,61,.65)', type:'dashed', width:1 },
@@ -239,7 +239,7 @@ function renderMuscleChart(){
   const max = Math.max(...data, 1);
   c.setOption({
     grid:{ left:66, right:26, top:14, bottom:22 },
-    tooltip:{ backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(0,229,255,.35)',
+    tooltip:{ backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(43,240,178,.35)',
       textStyle:{ color:C.txt, fontSize:11 } },
     xAxis:{ type:'value', ...axisStyle, splitLine:{ show:false } },
     yAxis:{ type:'category', data:Object.keys(groups), ...axisStyle,
@@ -247,7 +247,7 @@ function renderMuscleChart(){
     series:[{
       type:'bar', data:data.map(v=>({ value:v,
         itemStyle:{ color:new echarts.graphic.LinearGradient(0,0,1,0,[
-          { offset:0, color:'rgba(0,229,255,.35)' },{ offset:1, color:C.cyan }]) } })),
+          { offset:0, color:'rgba(43,240,178,.35)' },{ offset:1, color:C.cyan }]) } })),
       barWidth:12, itemStyle:{ borderRadius:[0,6,6,0] },
       label:{ show:true, position:'right', color:C.dim, fontSize:10, fontFamily:'Consolas' },
       showBackground:true,
@@ -263,15 +263,15 @@ function renderCatChart(){
   state.records.forEach(r=>{ const sp = sportOf(r.sport); map[sp.cat] += r.load; });
   const data = CATEGORIES.map(k=>({ name:k.cn, value: map[k.id] })).filter(d=>d.value>0);
   c.setOption({
-    tooltip:{ backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(0,229,255,.35)',
+    tooltip:{ backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(43,240,178,.35)',
       textStyle:{ color:C.txt, fontSize:11 }, valueFormatter:v=>v+' AU' },
     legend:{ bottom:0, textStyle:{ color:C.dim, fontSize:10 }, itemWidth:9, itemHeight:9 },
-    color:[C.cyan, C.green, '#4DA3FF', '#9B7BFF', '#FFB13D', '#FF6B3D'],
+    color:[C.cyan, C.green, '#E8B45C', '#F2A15C', '#FFB13D', '#FF6B3D'],
     series:[{
       type:'pie', radius:['46%','70%'], center:['50%','44%'], avoidLabelOverlap:true,
-      itemStyle:{ borderColor:'#05080F', borderWidth:2 },
+      itemStyle:{ borderColor:'#060608', borderWidth:2 },
       label:{ color:C.dim, fontSize:10, formatter:'{b}\n{d}%' },
-      labelLine:{ lineStyle:{ color:'rgba(0,229,255,.3)' }, length:8, length2:8 },
+      labelLine:{ lineStyle:{ color:'rgba(43,240,178,.3)' }, length:8, length2:8 },
       data
     }]
   });
@@ -286,7 +286,7 @@ function renderRecent(){
       ' <span class="tag">'+catOf(sp.cat).cn+'</span></div>'+
       '<div class="d">'+r.date+' · '+r.dur+'min · RPE '+r.rpe+'</div></div>'+
       '<div class="v">'+volLabel(r)+'</div></div>';
-  }).join('') || '<div class="d" style="color:#6E8199;font-size:12px">暂无记录</div>';
+  }).join('') || '<div class="d" style="color:#868B90;font-size:12px">暂无记录</div>';
 }
 
 /* ===== 渲染：训练记录 ===== */
@@ -338,7 +338,7 @@ function renderLogTable(){
   tb.innerHTML = list.map(r=>{
     const sp = sportOf(r.sport);
     const tagCls = r.load>=700 ? 'w' : r.load>=400 ? '' : 'g';
-    return '<tr><td class="mono" style="font-size:11.5px;color:#8fa4b8">'+r.date+'</td>'+
+    return '<tr><td class="mono" style="font-size:11.5px;color:#9A9FA3">'+r.date+'</td>'+
       '<td>'+sp.name+'</td>'+
       '<td class="mono">'+r.dur+'′</td>'+
       '<td class="mono">'+r.rpe+'</td>'+
@@ -360,18 +360,18 @@ function renderLoadCharts(){
     c1.setOption({
       grid:{ ...gridBase, left:52 },
       tooltip:{ trigger:'axis', backgroundColor:'rgba(5,10,18,.94)',
-        borderColor:'rgba(0,229,255,.35)', textStyle:{ color:C.txt, fontSize:11 } },
+        borderColor:'rgba(43,240,178,.35)', textStyle:{ color:C.txt, fontSize:11 } },
       legend:{ top:0, right:0, textStyle:{ color:C.dim, fontSize:10 }, itemWidth:10, itemHeight:8 },
       xAxis:{ type:'category', data:m.d28.map(d=>d.slice(5)), ...axisStyle,
         boundaryGap:false, axisLabel:{ ...axisStyle.axisLabel, interval:3 } },
       yAxis:{ type:'value', name:'AU', nameTextStyle:{ color:C.dim, fontSize:10 }, ...axisStyle },
       series:[
         { name:'急性负荷 EWMA-7', type:'line', data:ewma(m.daily,7), smooth:true, symbol:'none',
-          lineStyle:{ width:2.2, color:C.cyan, shadowColor:'rgba(0,229,255,.6)', shadowBlur:10 } },
+          lineStyle:{ width:2.2, color:C.cyan, shadowColor:'rgba(43,240,178,.6)', shadowBlur:10 } },
         { name:'慢性负荷 EWMA-28', type:'line', data:ewma(m.daily,28), smooth:true, symbol:'none',
           lineStyle:{ width:2, color:C.green, type:'dashed' } },
         { name:'日负荷', type:'bar', data:m.daily, barWidth:'45%',
-          itemStyle:{ color:'rgba(0,229,255,.22)', borderRadius:[3,3,0,0] } }
+          itemStyle:{ color:'rgba(43,240,178,.22)', borderRadius:[3,3,0,0] } }
       ]
     });
   }
@@ -393,15 +393,15 @@ function renderLoadCharts(){
     c2.setOption({
       grid:{ ...gridBase, left:48, bottom:44 },
       tooltip:{ trigger:'axis', axisPointer:{ type:'shadow' },
-        backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(0,229,255,.35)',
+        backgroundColor:'rgba(5,10,18,.94)', borderColor:'rgba(43,240,178,.35)',
         textStyle:{ color:C.txt, fontSize:11 } },
       legend:{ bottom:0, textStyle:{ color:C.dim, fontSize:9.5 }, itemWidth:9, itemHeight:8 },
-      color:[C.cyan, C.green, '#4DA3FF', '#9B7BFF', '#FFB13D', '#FF6B3D'],
+      color:[C.cyan, C.green, '#E8B45C', '#F2A15C', '#FFB13D', '#FF6B3D'],
       xAxis:{ type:'category', data:wks, ...axisStyle, splitLine:{ show:false } },
       yAxis:{ type:'value', ...axisStyle },
       series: active.map(k=>({
         name:k.cn, type:'bar', stack:'l', barWidth:'46%',
-        itemStyle:{ borderColor:'#05080F', borderWidth:1 },
+        itemStyle:{ borderColor:'#060608', borderWidth:1 },
         data: wks.map((_,i)=> catLoad[k.id][i]||0)
       }))
     });
@@ -496,7 +496,7 @@ function renderSportList(catId){
     '<div class="sport-item"><div class="sn">'+s.name+'<em>'+s.en+'</em></div>'+
     '<div class="sd"><b>记录模板</b>：'+s.fields.map(f=>f.l).join(' / ')+
     ' &nbsp;|&nbsp; <b>可视化</b>：'+s.viz+'<br><b>指标规则</b>：'+s.rule+'</div></div>'
-  ).join('') || '<div style="color:#6E8199;font-size:12px">该类下暂无项目</div>';
+  ).join('') || '<div style="color:#868B90;font-size:12px">该类下暂无项目</div>';
   const opt = document.getElementById('f-sport');
   if(opt) opt.value = list[0].id;
 }

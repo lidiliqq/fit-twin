@@ -85,9 +85,9 @@ const state = { view:'roster', picked:new Set(['a1','a2']), tpl:'wave',
 function acwrTag(v){
   if(v>1.5) return { t:'高风险', cls:'w', fg:'#FF6B3D' };
   if(v>1.3) return { t:'偏高', cls:'', fg:'#FFB13D' };
-  if(v<0.5) return { t:'负荷不足', cls:'', fg:'#6E8199' };
-  if(v<0.8) return { t:'偏低', cls:'', fg:'#6E8199' };
-  return { t:'正常', cls:'g', fg:'#7CFF3D' };
+  if(v<0.5) return { t:'负荷不足', cls:'', fg:'#868B90' };
+  if(v<0.8) return { t:'偏低', cls:'', fg:'#868B90' };
+  return { t:'正常', cls:'g', fg:'#6BFFD0' };
 }
 function athOf(id){ return ATHLETES.find(a=>a.id===id) || ATHLETES[0]; }
 function statusOf(id){ return state.status[id] || 'pending'; }
@@ -131,7 +131,7 @@ function renderKPI(){
   document.getElementById('k-done').textContent = done;
   document.getElementById('k-review').textContent = pend;
   document.getElementById('k-risk').textContent = risk;
-  document.getElementById('k-risk').style.color = risk>0 ? '#FF6B3D' : '#00E5FF';
+  document.getElementById('k-risk').style.color = risk>0 ? '#FF6B3D' : '#2BF0B4';
   document.getElementById('sf-todo').textContent = pend + VIDEOS.filter(v=>v.st!=='已完成').length;
   document.getElementById('sf-risk').textContent = risk;
 }
@@ -153,7 +153,7 @@ function openDrawer(id){
     '<div class="dr-sec"><b>最近训练</b><div class="dr-list">'+
       a.logs.map(l=>'<div class="dr-li"><span>'+l[0]+' · '+l[1]+'</span><b>'+l[2]+'</b></div>').join('')+
     '</div></div>'+
-    (a.risk ? '<div class="dr-sec"><b>系统建议</b><p style="font-size:12.5px;color:#b8c9da;line-height:1.75">'+
+    (a.risk ? '<div class="dr-sec"><b>系统建议</b><p style="font-size:12.5px;color:#BEC3C7;line-height:1.75">'+
       'ACWR 已超 1.5，建议本周容量下调 25%，取消力竭组，安排一次完整的低强度恢复日。</p></div>' : '');
   document.getElementById('drawer').classList.add('on');
   document.getElementById('drawer-mask').classList.add('on');
@@ -169,7 +169,7 @@ function renderPick(){
     '<div class="pick'+(state.picked.has(a.id)?' on':'')+'" data-pick="'+a.id+'">'+
       '<div class="box">'+(state.picked.has(a.id)?'✓':'')+'</div>'+
       '<div><div>'+a.name+'</div>'+
-      '<div style="font-size:10px;color:#6E8199;margin-top:2px">'+a.sport+' · '+a.level+'</div></div>'+
+      '<div style="font-size:10px;color:#868B90;margin-top:2px">'+a.sport+' · '+a.level+'</div></div>'+
       '<div class="pm">A'+a.acwr.toFixed(2)+'</div></div>'
   ).join('');
   document.querySelectorAll('.pick').forEach(el=>{
@@ -254,12 +254,12 @@ function showFeedback(id){
   document.getElementById('rv-id').textContent = f.id.toUpperCase()+' · '+f.time;
   document.getElementById('rv-ath').innerHTML =
     '<div class="ath-av">'+a.ini+'</div><div><div style="font-size:13.5px;font-weight:600">'+
-    a.name+'</div><div style="font-size:10.5px;color:#6E8199;margin-top:3px">'+
+    a.name+'</div><div style="font-size:10.5px;color:#868B90;margin-top:3px">'+
     a.sport+' · '+a.level+' · 最近训练 '+a.last+'</div></div>';
   document.getElementById('rv-text').textContent = f.text;
   document.getElementById('rv-data').innerHTML =
     '<div class="rv-data">'+
-      '<div><span>ACWR</span><b style="color:'+(f.snap.acwr>1.3?'#FF6B3D':'#00E5FF')+'">'+
+      '<div><span>ACWR</span><b style="color:'+(f.snap.acwr>1.3?'#FF6B3D':'#2BF0B4')+'">'+
         f.snap.acwr.toFixed(2)+'</b></div>'+
       '<div><span>周容量 kg</span><b>'+f.snap.vol.toLocaleString()+'</b></div>'+
       '<div><span>主观 RPE</span><b>'+f.snap.rpe+'</b></div>'+
@@ -289,13 +289,13 @@ function renderVideoTable(){
     const st = state.vid[i] || v.st;
     const cls = st==='已完成' ? 'g' : st==='分析中' ? '' : 'w';
     return '<tr data-vid="'+i+'" class="'+(state.vidCur===i?'on':'')+'">'+
-      '<td class="mono" style="font-size:11.5px;color:#8fa4b8">'+v.f+'</td>'+
+      '<td class="mono" style="font-size:11.5px;color:#9A9FA3">'+v.f+'</td>'+
       '<td>'+athOf(v.ath).name+'</td>'+
       '<td>'+v.act+'</td>'+
       '<td class="mono">'+v.dur+'</td>'+
       '<td><span class="tag '+cls+'">'+st+'</span></td>'+
       '<td class="mono">'+v.conf+'</td>'+
-      '<td style="color:#6E8199;font-size:11px">'+(v.concl? v.concl.slice(0,18)+'…' : '待生成')+'</td></tr>';
+      '<td style="color:#868B90;font-size:11px">'+(v.concl? v.concl.slice(0,18)+'…' : '待生成')+'</td></tr>';
   }).join('');
   tb.querySelectorAll('tr').forEach(tr=>{
     tr.onclick = ()=> showVideo(+tr.dataset.vid);
@@ -357,8 +357,8 @@ function renderHeat(){
     const cells = vals.map(v=>{
       const r = v / max;
       const col = r>0.72 ? 'rgba(255,107,61,'+(0.25+r*0.6)+')'
-                : r>0.45 ? 'rgba(0,229,255,'+(0.2+r*0.55)+')'
-                : 'rgba(0,229,255,'+(0.08+r*0.3)+')';
+                : r>0.45 ? 'rgba(43,240,178,'+(0.2+r*0.55)+')'
+                : 'rgba(43,240,178,'+(0.08+r*0.3)+')';
       return '<div class="heat-cell" style="background:'+col+'">'+v+'</div>';
     }).join('');
     return '<div class="heat-row"><div class="hn">'+a.name+'</div>'+cells+
@@ -366,7 +366,7 @@ function renderHeat(){
   }).join('');
   document.getElementById('heat').innerHTML = head + rows;
   const l = document.querySelectorAll('.heat-legend i');
-  const cs = ['rgba(0,229,255,.15)','rgba(0,229,255,.4)','rgba(0,229,255,.7)','rgba(255,107,61,.85)'];
+  const cs = ['rgba(43,240,178,.15)','rgba(43,240,178,.4)','rgba(43,240,178,.7)','rgba(255,107,61,.85)'];
   l.forEach((el,i)=> el.style.background = cs[i]);
 }
 function renderRank(){
@@ -375,7 +375,7 @@ function renderRank(){
   document.getElementById('rank').innerHTML = sorted.map(a=>{
     const w = Math.round(a.acwr / max * 100);
     const warn = a.acwr > 1.5;
-    return '<div class="rk"><div style="font-size:11.5px;color:#9fb3c6">'+a.name+'</div>'+
+    return '<div class="rk"><div style="font-size:11.5px;color:#A3A8AC">'+a.name+'</div>'+
       '<div class="bar"><i class="'+(warn?'warn':'')+'" style="width:'+w+'%"></i></div>'+
       '<div class="v'+(warn?' warn':'')+'">'+a.acwr.toFixed(2)+'</div></div>';
   }).join('');

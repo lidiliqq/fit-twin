@@ -4,6 +4,10 @@
   "private": true,
   "description": "FIT-TWIN 3D 健身管理系统 · 静态前端 + 零依赖 Node 数据服务",
   "scripts": {
-    "start": "node server.js"
+    "start": "node --experimental-sqlite server.js",
+    "dev": "node --experimental-sqlite --watch server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0"
   }
 }

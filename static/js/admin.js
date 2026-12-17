@@ -1,4 +1,40 @@
 /* FIT-TWIN · 运营后台：门店 / 器械台账 / 组织架构 / 成就 */
+
+/* ============================================================
+   鉴权：本模块所有 /api/admin/* 请求统一附加 Authorization: Bearer <token>
+   （原 post()/write() 只写 localStorage、不带任何凭据，服务端 401 形同虚设）
+   命中 401 时清空本地 token，交由 admin.html 的登录遮罩接管
+   ============================================================ */
+var FT_ADMIN_TOKEN_KEY = 'fittwin_admin_token';
+function ftAdminToken() { try { return localStorage.getItem(FT_ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; } }
+(function () {
+  if (!window.fetch || window.__ftAuthPatched) return;
+  window.__ftAuthPatched = true;
+  var rawFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+    var isAdminApi = url.indexOf('/api/admin/') !== -1;
+    if (isAdminApi) {
+      init = init || {};
+      var tk = ftAdminToken();
+      var h = init.headers;
+      if (h && typeof h.set === 'function') {           /* Headers 实例 */
+        if (tk) h.set('Authorization', 'Bearer ' + tk);
+      } else {
+        h = Object.assign({}, h || {});
+        if (tk) h['Authorization'] = 'Bearer ' + tk;
+        init.headers = h;
+      }
+    }
+    return rawFetch(input, init).then(function (r) {
+      if (isAdminApi && r.status === 401) {
+        try { localStorage.removeItem(FT_ADMIN_TOKEN_KEY); } catch (e) {}
+      }
+      return r;
+    });
+  };
+})();
+
 (function () {
   var FT = window.FitTwin, $ = function (i) { return document.getElementById(i); };
   var CY = '#00E5FF', LM = '#7CFF3D', OR = '#FF6B3D', DIM = '#7D93AB';

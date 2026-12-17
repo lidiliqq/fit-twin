@@ -68,7 +68,7 @@
     top.addColorStop(0, '#060a10');
     top.addColorStop(0.36, '#111a22');
     top.addColorStop(0.72, '#2b3540');
-    top.addColorStop(1, '#53616e');
+    top.addColorStop(1, '#5C6165');
     g.fillStyle = top; g.fillRect(0, 0, W, H);
 
     var bot = g.createLinearGradient(0, H, 0, H * 2);
@@ -89,14 +89,14 @@
 
     /* 左侧冷光窗，右侧青色数据墙 */
     var win = g.createLinearGradient(0, H * 0.4, W * 0.22, H);
-    win.addColorStop(0, 'rgba(70,150,190,0)');
-    win.addColorStop(0.55, 'rgba(85,190,230,0.32)');
-    win.addColorStop(1, 'rgba(50,130,170,0)');
+    win.addColorStop(0, 'rgba(46,150,128,0)');
+    win.addColorStop(0.55, 'rgba(72,190,158,0.32)');
+    win.addColorStop(1, 'rgba(40,132,112,0)');
     g.fillStyle = win; g.fillRect(0, H * 0.35, W * 0.28, H * 0.6);
 
     var cyan = g.createRadialGradient(W * 0.78, H * 0.68, 6, W * 0.78, H * 0.68, W * 0.2);
-    cyan.addColorStop(0, 'rgba(0,229,255,0.30)');
-    cyan.addColorStop(1, 'rgba(0,229,255,0)');
+    cyan.addColorStop(0, 'rgba(43,240,178,0.30)');
+    cyan.addColorStop(1, 'rgba(43,240,178,0)');
     g.fillStyle = cyan; g.fillRect(0, H * 0.25, W, H * 0.75);
 
     var tex = new THREE.CanvasTexture(c);
@@ -326,7 +326,7 @@
     sky.addColorStop(0, '#02060d');
     sky.addColorStop(0.55, '#071a27');
     sky.addColorStop(0.86, '#0d3244');
-    sky.addColorStop(1, '#16445a');
+    sky.addColorStop(1, '#23423A');
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
     /* 远景楼体 */
     for (var i = 0; i < 46; i++) {
@@ -335,15 +335,15 @@
       g.fillRect(bx, by, bw, bh);
       for (var j = 0; j < 8; j++) {
         if (Math.random() > 0.55) {
-          g.fillStyle = 'rgba(140,220,255,' + rand(0.12, 0.5).toFixed(2) + ')';
+          g.fillStyle = 'rgba(150,230,205,' + rand(0.12, 0.5).toFixed(2) + ')';
           g.fillRect(bx + rand(2, bw - 3), by + rand(4, bh - 4), 1.5, 2.2);
         }
       }
     }
     /* 城市光晕 */
     var glow = g.createLinearGradient(0, h * 0.62, 0, h);
-    glow.addColorStop(0, 'rgba(40,150,200,0)');
-    glow.addColorStop(1, 'rgba(40,160,210,0.35)');
+    glow.addColorStop(0, 'rgba(38,152,124,0)');
+    glow.addColorStop(1, 'rgba(38,160,130,0.35)');
     g.fillStyle = glow; g.fillRect(0, h * 0.62, w, h * 0.38);
   });
   var winMat = new THREE.MeshBasicMaterial({ map: cityTex, fog: false });
@@ -369,11 +369,11 @@
     scene.add(addBox(scene, 0.05, 0.9, 0.05, M_STEEL, -11.82, 1.4, z - 0.10, false));
     var entTex = canvasTex(1024, 192, function (g, w, h) {
       g.fillStyle = 'rgba(4,10,15,0.88)'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(0,229,255,0.65)'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4);
-      g.fillStyle = '#9fefff'; g.font = '600 62px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.shadowColor = '#00e5ff'; g.shadowBlur = 22;
+      g.strokeStyle = 'rgba(43,240,178,0.65)'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4);
+      g.fillStyle = '#93F2DA'; g.font = '600 62px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = '#2BF0B4'; g.shadowBlur = 22;
       g.fillText('ENTRANCE  /  入口', w / 2, h / 2 + 2);
-      g.shadowBlur = 0; g.fillStyle = 'rgba(124,255,61,0.8)'; g.font = '500 22px "Consolas",monospace';
+      g.shadowBlur = 0; g.fillStyle = 'rgba(107,255,208,0.8)'; g.font = '500 22px "Consolas",monospace';
       g.fillText('MY TRAINING DESK  ·  TRAINING SPACE', w / 2, h - 28);
     });
     scene.add(addPlane(4.4, 0.82, new THREE.MeshBasicMaterial({ map: entTex, transparent: true }), -12, 3.62, z - 0.15, 0, Math.PI, 0));
@@ -384,13 +384,13 @@
     var t = canvasTex(1024, 384, function (g, cw, ch) {
       g.clearRect(0, 0, cw, ch);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = color || 'rgba(190,235,250,0.75)';
+      g.fillStyle = color || 'rgba(200,238,224,0.75)';
       g.font = '700 150px "Arial Black","Microsoft YaHei",sans-serif';
       g.fillText(en, cw / 2, 142);
       g.font = '500 52px "Microsoft YaHei",sans-serif';
-      g.fillStyle = 'rgba(130,180,200,0.55)';
+      g.fillStyle = 'rgba(130,182,168,0.55)';
       g.fillText(cn, cw / 2, 262);
-      g.strokeStyle = 'rgba(0,229,255,0.35)'; g.lineWidth = 2;
+      g.strokeStyle = 'rgba(43,240,178,0.35)'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(cw / 2 - 170, 312); g.lineTo(cw / 2 + 170, 312); g.stroke();
     });
     var mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: alpha === undefined ? 0.5 : alpha, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -398,21 +398,21 @@
     m.renderOrder = 2; scene.add(m);
     return m;
   }
-  floorText('CARDIO', '有氧训练区', -18, 1.2, 6.0, 2.6, 'rgba(120,225,255,0.8)', 0.42);
+  floorText('CARDIO', '有氧训练区', -18, 1.2, 6.0, 2.6, 'rgba(128,228,205,0.8)', 0.42);
   floorText('STRENGTH', '力量训练区', -4.4, 1.4, 7.6, 3.0, 'rgba(160,255,185,0.65)', 0.36);
-  floorText('CYCLE', '单车训练区', 13, 1.5, 5.6, 2.4, 'rgba(120,225,255,0.75)', 0.36);
+  floorText('CYCLE', '单车训练区', 13, 1.5, 5.6, 2.4, 'rgba(128,228,205,0.75)', 0.36);
   floorText('FREE WEIGHT', '自由重量区', 0, -11.3, 7.2, 2.4, 'rgba(255,225,170,0.65)', 0.34);
 
   /* 入口地垫 */
   (function () {
     var t = canvasTex(768, 384, function (g, w, h) {
       g.fillStyle = 'rgba(7,16,22,0.92)'; roundRect(g, 4, 4, w - 8, h - 8, 14); g.fill();
-      g.strokeStyle = 'rgba(0,229,255,0.55)'; g.lineWidth = 3; roundRect(g, 10, 10, w - 20, h - 20, 10); g.stroke();
+      g.strokeStyle = 'rgba(43,240,178,0.55)'; g.lineWidth = 3; roundRect(g, 10, 10, w - 20, h - 20, 10); g.stroke();
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = '#e6fbff'; g.font = '700 92px "Arial Black","Microsoft YaHei",sans-serif';
-      g.shadowColor = '#00e5ff'; g.shadowBlur = 26;
+      g.shadowColor = '#2BF0B4'; g.shadowBlur = 26;
       g.fillText('FIT-TWIN', w / 2, h / 2 - 12);
-      g.shadowBlur = 0; g.fillStyle = 'rgba(0,229,255,0.8)'; g.font = '500 30px "Consolas",monospace';
+      g.shadowBlur = 0; g.fillStyle = 'rgba(43,240,178,0.8)'; g.font = '500 30px "Consolas",monospace';
       g.fillText('DIGITAL TWIN ARENA · A-01', w / 2, h / 2 + 68);
     });
     var m = addPlane(4.6, 2.3, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }), -12, 0.03, 12.7, -Math.PI / 2, 0, 0);
@@ -442,31 +442,23 @@
   });
 
   /* ---------- 数据与设备 ---------- */
-  var machines = [
-    { id: 'TR-01', name: '跑步机 A1', type: 'treadmill', x: -18, z: -8, rot: Math.PI / 2, status: 'running', user: '使用中', load: 0.72, hr: 142, reps: '3.2 km' },
-    { id: 'TR-02', name: '跑步机 A2', type: 'treadmill', x: -18, z: -2, rot: Math.PI / 2, status: 'running', user: '使用中', load: 0.61, hr: 128, reps: '2.4 km' },
-    { id: 'TR-03', name: '跑步机 A3', type: 'treadmill', x: -18, z: 4, rot: Math.PI / 2, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' },
-    { id: 'TR-04', name: '跑步机 A4', type: 'treadmill', x: -18, z: 9, rot: Math.PI / 2, status: 'running', user: '使用中', load: 0.68, hr: 139, reps: '4.0 km' },
-
-    { id: 'RK-01', name: '深蹲架 B1', type: 'rack', x: -7, z: -6.5, rot: 0, status: 'running', user: '使用中', load: 0.85, hr: 156, reps: '24 组' },
-    { id: 'RK-02', name: '深蹲架 B2', type: 'rack', x: -7, z: -2, rot: 0, status: 'alarm', user: '使用中', load: 0.94, hr: 173, reps: '31 组' },
-    { id: 'RK-03', name: '深蹲架 B3', type: 'rack', x: -7, z: 4, rot: 0, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' },
-
-    { id: 'BN-01', name: '卧推凳 C1', type: 'bench', x: 0, z: -6.5, rot: 0, status: 'running', user: '使用中', load: 0.58, hr: 131, reps: '18 组' },
-    { id: 'BN-02', name: '卧推凳 C2', type: 'bench', x: 0, z: -2, rot: 0, status: 'running', user: '使用中', load: 0.63, hr: 134, reps: '21 组' },
-    { id: 'BN-03', name: '卧推凳 C3', type: 'bench', x: 0, z: 4, rot: 0, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' },
-
-    { id: 'BK-01', name: '动感单车 E1', type: 'bike', x: 13, z: -8, rot: -Math.PI / 2, status: 'running', user: '使用中', load: 0.66, hr: 148, reps: '12.6 km' },
-    { id: 'BK-02', name: '动感单车 E2', type: 'bike', x: 13, z: -2, rot: -Math.PI / 2, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' },
-    { id: 'BK-03', name: '动感单车 E3', type: 'bike', x: 13, z: 4, rot: -Math.PI / 2, status: 'alarm', user: '使用中', load: 0.91, hr: 179, reps: '18.2 km' },
-    { id: 'BK-04', name: '椭圆机 F1', type: 'bike', x: 13, z: 10, rot: -Math.PI / 2, status: 'running', user: '使用中', load: 0.51, hr: 136, reps: '5.1 km' },
-
-    { id: 'DB-01', name: '哑铃架 D1', type: 'dumbbell', x: -9, z: -13.5, rot: 0, status: 'running', user: '2 人使用', load: 0.77, hr: 119, reps: '48 次' },
-    { id: 'DB-02', name: '哑铃架 D2', type: 'dumbbell', x: 0, z: -13.5, rot: 0, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' },
-    { id: 'DB-03', name: '哑铃架 D3', type: 'dumbbell', x: 9, z: -13.5, rot: 0, status: 'running', user: '3 人使用', load: 0.8, hr: 124, reps: '62 次' },
-
-    { id: 'CB-02', name: '椭圆机 F2', type: 'bike', x: -18, z: 12, rot: Math.PI / 2, status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—' }
-  ];
+  /* 器械与「器械 → 动作」关系一律来自器械库配置 static/config/equipment.js，
+     本页面只负责把配置实例化成 3D 物件，不再写死器械清单与动作映射。
+     对应动作由 动作库 equipTags 与器械类别 equipTags 求交集得出（见 muscle-link.js）。 */
+  var EQ_CFG = (window.FT_EQUIP_CONFIG && window.FT_EQUIP_CONFIG.cats) ? window.FT_EQUIP_CONFIG : { cats: {}, machines: [] };
+  var machines = (EQ_CFG.machines || []).map(function (c) {
+    return {
+      id: c.id, name: c.name, type: c.cat,
+      x: c.x, z: c.z, rot: c.rot || 0,
+      status: 'idle', user: '空闲', load: 0, hr: 0, reps: '—'
+    };
+  });
+  /* 兼容旧逻辑：器械类别显示名取自器械库 */
+  var TYPE_ACTS = {};
+  Object.keys(EQ_CFG.cats || {}).forEach(function (k) {
+    var c = EQ_CFG.cats[k];
+    TYPE_ACTS[k] = { label: c.name + ' · ' + (c.zone || ''), acts: [] };
+  });
   var pickables = [];
   var meshes4pick = [];
 
@@ -516,15 +508,15 @@
 
   function drawConsole(g, cw, ch, label, m) {
     g.fillStyle = '#061018'; g.fillRect(0, 0, cw, ch);
-    g.strokeStyle = 'rgba(0,229,255,0.5)'; g.lineWidth = 3; g.strokeRect(4, 4, cw - 8, ch - 8);
+    g.strokeStyle = 'rgba(43,240,178,0.5)'; g.lineWidth = 3; g.strokeRect(4, 4, cw - 8, ch - 8);
     g.fillStyle = '#c9f7ff'; g.font = '700 30px "Consolas",monospace'; g.textAlign = 'left';
     g.fillText(label || 'RUN', 18, 46);
-    g.fillStyle = m.status === 'alarm' ? '#FF6B3D' : '#7CFF3D'; g.font = '700 44px "Consolas",monospace';
+    g.fillStyle = m.status === 'alarm' ? '#FF6B3D' : '#6BFFD0'; g.font = '700 44px "Consolas",monospace';
     g.fillText(m.hr ? String(m.hr) : '--', 18, 100);
-    g.fillStyle = '#557483'; g.font = '500 18px "Consolas",monospace';
+    g.fillStyle = '#5B7873'; g.font = '500 18px "Consolas",monospace';
     g.fillText('BPM', 128, 98);
-    g.fillStyle = 'rgba(0,229,255,0.22)'; g.fillRect(18, 118, cw - 36, 8);
-    g.fillStyle = '#00E5FF'; g.fillRect(18, 118, (cw - 36) * clamp(m.load || 0.1, 0.05, 1), 8);
+    g.fillStyle = 'rgba(43,240,178,0.22)'; g.fillRect(18, 118, cw - 36, 8);
+    g.fillStyle = '#2BF0B4'; g.fillRect(18, 118, (cw - 36) * clamp(m.load || 0.1, 0.05, 1), 8);
   }
 
   /* 器械屏幕实时重绘（同步数据后刷新心率/负载/状态色） */
@@ -641,7 +633,7 @@
     /* 顶部小标牌 */
     var t = canvasTex(512, 96, function (gg, w, h) {
       gg.fillStyle = 'rgba(5,12,17,0.9)'; gg.fillRect(0, 0, w, h);
-      gg.fillStyle = '#8fe9ff'; gg.font = '600 38px "Consolas",monospace'; gg.textAlign = 'center'; gg.textBaseline = 'middle';
+      gg.fillStyle = '#93F2DA'; gg.font = '600 38px "Consolas",monospace'; gg.textAlign = 'center'; gg.textBaseline = 'middle';
       gg.fillText('5 – 50 KG', w / 2, h / 2);
     });
     var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
@@ -738,7 +730,7 @@
       gg.clearRect(0, 0, w, h);
       gg.fillStyle = 'rgba(4,12,18,0.92)'; roundRect(gg, 2, 2, w - 4, h - 4, 12); gg.fill();
       gg.fillStyle = '#e9fdff'; gg.font = '700 76px "Arial Black","Microsoft YaHei",sans-serif'; gg.textAlign = 'center'; gg.textBaseline = 'middle';
-      gg.shadowColor = '#00e5ff'; gg.shadowBlur = 24; gg.fillText('CHECK-IN', w / 2, h / 2);
+      gg.shadowColor = '#2BF0B4'; gg.shadowBlur = 24; gg.fillText('CHECK-IN', w / 2, h / 2);
     });
     var panel = addPlane(3.3, 0.82, new THREE.MeshBasicMaterial({ map: logo, transparent: true }), 0, 0.68, -0.365);
     panel.rotation.y = Math.PI; g.add(panel);
@@ -746,9 +738,9 @@
     mon.rotation.x = -0.18; g.add(mon);
     var monScreen = addPlane(0.45, 0.28, new THREE.MeshBasicMaterial({ map: canvasTex(256, 160, function (gg, w, h) {
       gg.fillStyle = '#07121a'; gg.fillRect(0, 0, w, h);
-      gg.fillStyle = '#00E5FF'; gg.font = '700 28px "Consolas",monospace'; gg.fillText('FIT-TWIN', 16, 40);
-      gg.fillStyle = '#7CFF3D'; gg.font = '700 46px "Consolas",monospace'; gg.fillText('A-01', 16, 100);
-      gg.fillStyle = '#557888'; gg.font = '400 16px "Consolas",monospace'; gg.fillText('FRONT DESK / ONLINE', 16, 132);
+      gg.fillStyle = '#2BF0B4'; gg.font = '700 28px "Consolas",monospace'; gg.fillText('FIT-TWIN', 16, 40);
+      gg.fillStyle = '#6BFFD0'; gg.font = '700 46px "Consolas",monospace'; gg.fillText('A-01', 16, 100);
+      gg.fillStyle = '#5C7A75'; gg.font = '400 16px "Consolas",monospace'; gg.fillText('FRONT DESK / ONLINE', 16, 132);
     }) }), 1.05, 1.315, 0.078); monScreen.rotation.x = -0.18; g.add(monScreen);
     scene.add(g);
   })();
@@ -851,11 +843,11 @@
     var t = canvasTex(640, 176, function (g, cw, ch) {
       g.clearRect(0, 0, cw, ch);
       g.fillStyle = 'rgba(3,10,16,0.54)'; roundRect(g, 6, 14, cw - 12, ch - 28, 8); g.fill();
-      g.strokeStyle = 'rgba(0,229,255,0.26)'; g.lineWidth = 1.5; roundRect(g, 6, 14, cw - 12, ch - 28, 8); g.stroke();
-      g.fillStyle = '#00E5FF'; g.fillRect(6, 14, 3, ch - 28);
-      g.fillStyle = 'rgba(126,214,235,0.9)'; g.font = '600 19px "Consolas",monospace'; g.fillText(zno, 24, 47);
+      g.strokeStyle = 'rgba(43,240,178,0.26)'; g.lineWidth = 1.5; roundRect(g, 6, 14, cw - 12, ch - 28, 8); g.stroke();
+      g.fillStyle = '#2BF0B4'; g.fillRect(6, 14, 3, ch - 28);
+      g.fillStyle = 'rgba(126,216,196,0.9)'; g.font = '600 19px "Consolas",monospace'; g.fillText(zno, 24, 47);
       g.fillStyle = '#F2FDFF'; g.font = '600 44px "Microsoft YaHei",sans-serif'; g.fillText(title, 24, 100);
-      g.fillStyle = 'rgba(120,160,178,0.9)'; g.font = '500 17px "Consolas",monospace'; g.fillText(sub, 24, 138);
+      g.fillStyle = 'rgba(120,162,150,0.9)'; g.font = '500 17px "Consolas",monospace'; g.fillText(sub, 24, 138);
     });
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: true }));
     sp.position.set(x, y, z);
@@ -870,16 +862,16 @@
     var t = canvasTex(2048, 512, function (g, w, h) {
       g.clearRect(0, 0, w, h);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.shadowColor = '#00e5ff'; g.shadowBlur = 48;
+      g.shadowColor = '#2BF0B4'; g.shadowBlur = 48;
       g.fillStyle = 'rgba(214,250,255,0.95)';
       g.font = '800 226px "Arial Black","Microsoft YaHei",sans-serif';
       g.fillText('FIT-TWIN', w / 2, 222);
       g.shadowBlur = 16;
-      g.fillStyle = 'rgba(124,255,61,0.85)';
+      g.fillStyle = 'rgba(107,255,208,0.85)';
       g.font = '500 42px "Consolas",monospace';
       g.fillText('DIGITAL TWIN ARENA  ·  A-01', w / 2, 382);
       g.shadowBlur = 0;
-      g.strokeStyle = 'rgba(0,229,255,0.5)'; g.lineWidth = 4;
+      g.strokeStyle = 'rgba(43,240,178,0.5)'; g.lineWidth = 4;
       g.beginPath(); g.moveTo(w / 2 - 400, 334); g.lineTo(w / 2 + 400, 334); g.stroke();
     });
     var mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, depthWrite: false });
@@ -893,18 +885,18 @@
   (function sidePoster() {
     var t = canvasTex(512, 640, function (g, w, h) {
       g.fillStyle = '#081018'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(0,229,255,0.35)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28);
-      g.fillStyle = 'rgba(0,229,255,0.55)'; g.font = '500 18px "Consolas",monospace';
+      g.strokeStyle = 'rgba(43,240,178,0.35)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28);
+      g.fillStyle = 'rgba(43,240,178,0.55)'; g.font = '500 18px "Consolas",monospace';
       g.fillText('FIT-TWIN / CYCLE ZONE', 34, 54);
-      g.strokeStyle = 'rgba(0,229,255,0.18)'; g.beginPath(); g.moveTo(34, 72); g.lineTo(w - 34, 72); g.stroke();
+      g.strokeStyle = 'rgba(43,240,178,0.18)'; g.beginPath(); g.moveTo(34, 72); g.lineTo(w - 34, 72); g.stroke();
       g.fillStyle = 'rgba(214,250,255,0.94)'; g.font = '800 230px "Arial Black","Microsoft YaHei",sans-serif'; g.textAlign = 'center';
       g.fillText('04', w / 2, 300);
-      g.fillStyle = '#7CFF3D'; g.font = '600 42px "Consolas",monospace';
+      g.fillStyle = '#6BFFD0'; g.font = '600 42px "Consolas",monospace';
       g.fillText('CYCLE', w / 2, 388);
-      g.fillStyle = 'rgba(190,230,245,0.82)'; g.font = '500 38px "Microsoft YaHei",sans-serif';
+      g.fillStyle = 'rgba(196,232,218,0.82)'; g.font = '500 38px "Microsoft YaHei",sans-serif';
       g.fillText('单车 · 耐力', w / 2, 450);
-      g.fillStyle = 'rgba(0,229,255,0.35)'; g.fillRect(80, 494, w - 160, 2);
-      g.fillStyle = 'rgba(100,145,162,0.75)'; g.font = '400 16px "Consolas",monospace';
+      g.fillStyle = 'rgba(43,240,178,0.35)'; g.fillRect(80, 494, w - 160, 2);
+      g.fillStyle = 'rgba(100,147,134,0.75)'; g.font = '400 16px "Consolas",monospace';
       g.fillText('A-01  ·  CARDIO SERIES', w / 2, 536);
     });
     var frame = addBox(scene, 0.07, 4.0, 3.2, M_PANEL, RX - 0.10, 3.55, 10.6, false);
@@ -918,18 +910,18 @@
   function wallPoster(no, en, cn, x) {
     var t = canvasTex(512, 640, function (g, w, h) {
       g.fillStyle = '#081018'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(0,229,255,0.35)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28);
-      g.fillStyle = 'rgba(0,229,255,0.55)'; g.font = '500 19px "Consolas",monospace';
+      g.strokeStyle = 'rgba(43,240,178,0.35)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28);
+      g.fillStyle = 'rgba(43,240,178,0.55)'; g.font = '500 19px "Consolas",monospace';
       g.fillText('FIT-TWIN / TRAINING ZONE', 34, 56);
-      g.strokeStyle = 'rgba(0,229,255,0.18)'; g.beginPath(); g.moveTo(34, 74); g.lineTo(w - 34, 74); g.stroke();
+      g.strokeStyle = 'rgba(43,240,178,0.18)'; g.beginPath(); g.moveTo(34, 74); g.lineTo(w - 34, 74); g.stroke();
       g.fillStyle = 'rgba(214,250,255,0.94)'; g.font = '800 250px "Arial Black","Microsoft YaHei",sans-serif'; g.textAlign = 'center';
       g.fillText(no, w / 2, 315);
-      g.fillStyle = '#7CFF3D'; g.font = '600 44px "Consolas",monospace';
+      g.fillStyle = '#6BFFD0'; g.font = '600 44px "Consolas",monospace';
       g.fillText(en, w / 2, 402);
-      g.fillStyle = 'rgba(190,230,245,0.8)'; g.font = '500 40px "Microsoft YaHei",sans-serif';
+      g.fillStyle = 'rgba(196,232,218,0.8)'; g.font = '500 40px "Microsoft YaHei",sans-serif';
       g.fillText(cn, w / 2, 466);
-      g.fillStyle = 'rgba(0,229,255,0.35)'; g.fillRect(80, 510, w - 160, 2);
-      g.fillStyle = 'rgba(100,145,162,0.75)'; g.font = '400 17px "Consolas",monospace';
+      g.fillStyle = 'rgba(43,240,178,0.35)'; g.fillRect(80, 510, w - 160, 2);
+      g.fillStyle = 'rgba(100,147,134,0.75)'; g.font = '400 17px "Consolas",monospace';
       g.fillText('A-01  ·  CONDITIONING', w / 2, 552);
     });
     var frame = addBox(scene, 3.15, 3.95, 0.07, M_PANEL, x, 3.62, -RZ + 0.13, false);
@@ -946,24 +938,24 @@
   (function frontMural() {
     var t = canvasTex(2048, 640, function (g, w, h) {
       g.fillStyle = '#071018'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(0,229,255,0.10)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(43,240,178,0.10)'; g.lineWidth = 1;
       for (var x = 0; x < w; x += 96) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
       for (var y = 0; y < h; y += 96) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-      g.fillStyle = 'rgba(0,229,255,0.55)'; g.font = '500 26px "Consolas",monospace';
+      g.fillStyle = 'rgba(43,240,178,0.55)'; g.font = '500 26px "Consolas",monospace';
       g.fillText('FIT-TWIN / TRAINING PHILOSOPHY', 52, 66);
-      g.textAlign = 'right'; g.fillStyle = 'rgba(124,255,61,0.65)';
+      g.textAlign = 'right'; g.fillStyle = 'rgba(107,255,208,0.65)';
       g.fillText('EST. 2026  ·  A-01', w - 52, 66);
       g.textAlign = 'left';
       g.fillStyle = 'rgba(238,252,255,0.95)';
       g.font = '800 132px "Arial Black","Microsoft YaHei",sans-serif';
       g.fillText('TRAIN', 52, 244);
-      g.fillStyle = 'rgba(0,229,255,0.88)';
+      g.fillStyle = 'rgba(43,240,178,0.88)';
       g.fillText('RECOVER', 52, 386);
-      g.fillStyle = 'rgba(124,255,61,0.86)';
+      g.fillStyle = 'rgba(107,255,208,0.86)';
       g.fillText('REPEAT', 52, 528);
-      g.fillStyle = 'rgba(120,160,178,0.75)'; g.font = '500 30px "Microsoft YaHei",sans-serif';
+      g.fillStyle = 'rgba(120,162,150,0.75)'; g.font = '500 30px "Microsoft YaHei",sans-serif';
       g.fillText('训练 · 恢复 · 重复   /   用数据看见每一次进步', 58, 596);
-      g.strokeStyle = 'rgba(0,229,255,0.55)'; g.lineWidth = 4;
+      g.strokeStyle = 'rgba(43,240,178,0.55)'; g.lineWidth = 4;
       g.beginPath(); g.moveTo(52, 556); g.lineTo(w - 52, 556); g.stroke();
     });
     var frame = addBox(scene, 11.6, 3.9, 0.08, M_PANEL, -1.5, 4.05, RZ - 0.13, false);
@@ -1034,18 +1026,23 @@
   }
 
   function refreshStats() {
+    /* 仅 3D 训练室实例化 tpl-stage：#m-occ 等节点在其他视图不存在，
+       定时器或历史订阅触发时直接跳过，避免访问 null 抛 TypeError */
+    var elOcc = document.getElementById('m-occ');
+    if (!elOcc) return;
     stats = computeStats();
     var occ = clamp(stats.occ, 0, 100);
-    document.getElementById('m-occ').innerHTML = occ + '<i>%</i>';
-    document.getElementById('bar-occ').style.width = occ + '%';
-    document.getElementById('m-members').innerHTML = stats.members + '<i>次</i>';
-    document.getElementById('m-volume').innerHTML = (stats.volume >= 1000 ? (stats.volume / 1000).toFixed(1) : stats.volume) + '<i>' + (stats.volume >= 1000 ? 't' : 'kg') + '</i>';
-    document.getElementById('m-hr').innerHTML = stats.hr + '<i>个</i>';
-    document.getElementById('bar-hr').style.width = Math.min(100, stats.hr * 12) + '%';
-    document.getElementById('d-run').textContent = stats.run;
-    document.getElementById('d-idle').textContent = stats.idle;
-    document.getElementById('d-alarm').textContent = stats.alarm;
-    document.getElementById('m-online').textContent = stats.run;
+    elOcc.innerHTML = occ + '<i>%</i>';
+    var elBarOcc = document.getElementById('bar-occ'); if (elBarOcc) elBarOcc.style.width = occ + '%';
+    var elMembers = document.getElementById('m-members'); if (elMembers) elMembers.innerHTML = stats.members + '<i>次</i>';
+    var elVolume = document.getElementById('m-volume');
+    if (elVolume) elVolume.innerHTML = (stats.volume >= 1000 ? (stats.volume / 1000).toFixed(1) : stats.volume) + '<i>' + (stats.volume >= 1000 ? 't' : 'kg') + '</i>';
+    var elHr = document.getElementById('m-hr'); if (elHr) elHr.innerHTML = stats.hr + '<i>个</i>';
+    var elBarHr = document.getElementById('bar-hr'); if (elBarHr) elBarHr.style.width = Math.min(100, stats.hr * 12) + '%';
+    var elRun = document.getElementById('d-run'); if (elRun) elRun.textContent = stats.run;
+    var elIdle = document.getElementById('d-idle'); if (elIdle) elIdle.textContent = stats.idle;
+    var elAlarm = document.getElementById('d-alarm'); if (elAlarm) elAlarm.textContent = stats.alarm;
+    var elOnline = document.getElementById('m-online'); if (elOnline) elOnline.textContent = stats.run;
     var co = document.getElementById('cine-online'); if (co) co.textContent = stats.members;
     if (selected) fillDetail(selected);
     drawScreen(stats);
@@ -1065,6 +1062,8 @@
   var RING_COLOR = { running: 0x2ed9ff, alarm: 0xff4b2f, idle: 0x2b6678 };
 
   function syncMachines() {
+    /* 同上：3D 场景节点不存在时不做无意义刷新 */
+    if (!document.getElementById('scene')) return;
     var FT = window.FitTwin;
     var today = FT && FT.full ? FT.full(new Date()) : null;
     var recs = (FT && FT.records) ? FT.records() : [];
@@ -1167,6 +1166,235 @@
     document.getElementById('dt-load').textContent = Math.round(m.load * 100) + ' %';
     document.getElementById('dt-hr').textContent = m.hr ? m.hr + ' bpm' : '—';
     document.getElementById('dt-reps').textContent = m.reps;
+    fillActs(m);
+  }
+
+  /* 器械对应动作 / 目标肌群 / 使用注意事项
+     · 对应动作：动作库 equipTags ∩ 器械类别 equipTags（见 static/js/muscle-link.js）
+     · 目标肌群：动作库 muscles + 肌群库 plan.exercises[].libId 反查；高亮坐标取肌群库 region
+     · 使用注意事项：器械库 note + 动作库常见错误
+     · 使用情况：训练记录（本机 SQLite）近 30 天真实次数与最佳 e1RM
+     以上数据均来自动作库 / 器械库 / 肌群库，本页面不写死器械与动作关系。 */
+  var dtActId = null;   /* 器械详情内当前展开的动作；null 表示按整台器械统计 */
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function catLabelOf(type) {
+    var ML = window.FT_MLINK;
+    var c = (ML && ML.catOf) ? ML.catOf(type) : null;
+    return c ? (c.name + ' · ' + (c.zone || '')) : '通用训练区';
+  }
+
+  function fillActs(m) {
+    var P = window.FT_P, ML = window.FT_MLINK;
+    var box = document.getElementById('dt-acts');
+    var use = document.getElementById('dt-usage');
+    var catLabel = catLabelOf(m.type);
+    var list = (ML && ML.actionsOfCat) ? ML.actionsOfCat(m.type) : [];
+    var since = P && P.daysAgo ? P.daysAgo(30) : '';
+    var actHtml = '', useHtml = '', total = 0, lastAll = '';
+
+    list.forEach(function (a) {
+      var h = (P && P.historyOf) ? P.historyOf(a.id).filter(function (x) { return !since || x.date >= since; }) : [];
+      var meta, best = 0;
+      if (h.length) {
+        total += h.length;
+        h.forEach(function (x) { var e = P.bestE1 ? P.bestE1(x) : 0; if (e > best) best = e; });
+        if (h[h.length - 1].date > lastAll) lastAll = h[h.length - 1].date;
+        meta = '近 30 天 ' + h.length + ' 次' + (best ? ' · 最佳 e1RM ' + best.toFixed(1) + ' kg' : '');
+      } else {
+        meta = '近 30 天无记录';
+      }
+      actHtml += '<button type="button" class="dt-act' + (dtActId === a.id ? ' on' : '') + '" data-act="' + esc(a.id) + '">' +
+                 '<b>' + esc(a.name) + ' <em>' + esc(a.part) + ' · ' + esc(a.mode) + '</em></b>' +
+                 '<span>' + esc(meta) + '</span></button>';
+    });
+    if (!actHtml) {
+      actHtml = '<div class="dt-empty">' + esc(catLabel) + '不承担力量动作，用于热身与心肺区间训练。</div>';
+    }
+
+    useHtml = '<div class="dt-u"><span>器械类别</span><b>' + esc(catLabel) + '</b></div>';
+    if (list.length) {
+      useHtml += '<div class="dt-u"><span>关联动作</span><b>' + list.length + ' 个</b></div>' +
+                 '<div class="dt-u"><span>近 30 天累计</span><b>' + total + ' 次' + (lastAll ? ' · 最近 ' + lastAll.slice(5) : '') + '</b></div>';
+    }
+    useHtml += '<div class="dt-u"><span>当前状态</span><b>' + esc(m.status === 'running' ? '正在使用' : (STATUS_TXT[m.status] || m.status)) + '</b></div>';
+
+    if (box) {
+      box.innerHTML = actHtml;
+      Array.prototype.forEach.call(box.querySelectorAll('.dt-act'), function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var id = btn.getAttribute('data-act');
+          dtActId = (dtActId === id) ? null : id;   /* 再次点击取消，回到整台器械 */
+          fillActs(m);
+        });
+      });
+    }
+    if (use) use.innerHTML = useHtml;
+
+    var src = document.getElementById('dt-acts-src');
+    if (src) src.textContent = '取自动作库 · ' + list.length + ' 个';
+    fillMuscleBlock(m);
+  }
+
+  /* 目标肌群 + 使用注意事项（随「整台器械 / 单个动作」切换） */
+  function fillMuscleBlock(m) {
+    var ML = window.FT_MLINK;
+    var musBox = document.getElementById('dt-muscles');
+    var cauBox = document.getElementById('dt-caution');
+    if (!ML) return;
+
+    var act = dtActId ? ML.action(dtActId) : null;
+    var ids = dtActId ? ML.muscleIdsOfAction(dtActId) : ML.muscleIdsOfCat(m.type);
+    var cau = dtActId ? ML.cautionOfAction(dtActId) : ML.cautionOfCat(m.type);
+
+    var html = '';
+    ids.main.forEach(function (id) {
+      html += '<button type="button" class="mus-chip main" data-mid="' + esc(id) + '">' + esc(ML.muscleName(id)) + ' · 主要</button>';
+    });
+    ids.sub.forEach(function (id) {
+      html += '<button type="button" class="mus-chip" data-mid="' + esc(id) + '">' + esc(ML.muscleName(id)) + '</button>';
+    });
+    if (!html) html = '<div class="dt-empty">该类器械以心肺训练为主，无力量目标肌群。</div>';
+    else html += '<div class="mus-hint">点击肌群可跳到肌肉图谱查看状态与计划</div>';
+
+    var cauHtml = '';
+    cau.forEach(function (t) { cauHtml += '<div class="dt-cau">' + esc(t) + '</div>'; });
+    if (!cauHtml) cauHtml = '<div class="dt-empty">暂无注意事项。</div>';
+
+    if (musBox) {
+      musBox.innerHTML = html;
+      Array.prototype.forEach.call(musBox.querySelectorAll('.mus-chip'), function (chip) {
+        chip.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          try { sessionStorage.setItem('fittwin_muscle_focus', chip.getAttribute('data-mid')); } catch (e) {}
+          setStatus('已定位 ' + chip.textContent + ' · 正在打开肌肉图谱');
+          location.hash = '#muscle';
+        });
+      });
+    }
+    if (cauBox) cauBox.innerHTML = cauHtml;
+
+    var msrc = document.getElementById('dt-mus-src');
+    if (msrc) msrc.textContent = act ? ('动作：' + act.name) : '取自肌群库';
+    var csrc = document.getElementById('dt-cau-src');
+    if (csrc) csrc.textContent = act ? ('动作：' + act.name) : '取自器械库';
+
+    /* 器械风险 + 动作禁忌（文案取自 FT_SAFETY，不在页面写死） */
+    fillSafety(m, act);
+
+    /* 人体小窗跟随高亮 */
+    if (window.FT_HOLO) {
+      window.FT_HOLO.highlight(ids.main, {
+        sub: ids.sub,
+        label: act ? (act.name + ' · 目标肌群') : (catLabelOf(m.type) + ' · 可训练肌群'),
+        emptyText: '该类器械不承担力量动作，无目标肌群'
+      });
+      setHoloShow(true);
+    }
+  }
+
+  /* 器械风险（按器械标签取 FT_SAFETY.EQ）+ 动作禁忌/风险（按动作 id 取 FT_SAFETY.EX） */
+  function fillSafety(m, act) {
+    var box = document.getElementById('dt-risk');
+    if (!box) return;
+    var src = document.getElementById('dt-risk-src');
+    var S = window.FT_SAFETY;
+    if (!S) {
+      box.innerHTML = '<div class="dt-empty">安全文案数据源未加载</div>';
+      if (src) src.textContent = '未加载';
+      return;
+    }
+    var html = '';
+    if (act) {
+      var info = S.ex(act.id);
+      if (info) {
+        html += '<div class="dt-risk-row taboo"><b>禁忌人群 · ' + esc(act.name) + '</b><p>' + esc(info.taboo) + '</p></div>';
+        html += '<div class="dt-risk-row risk"><b>常见风险 · ' + esc(act.name) + '</b><p>' + esc(info.risk) + '</p></div>';
+      }
+    }
+    var tags = eqTagsOf(m && m.type);
+    tags.forEach(function (tag) {
+      var t = S.eq(tag);
+      if (t) html += '<div class="dt-risk-row eq"><b>器械风险 · ' + esc(tag) + '</b><p>' + esc(t) + '</p></div>';
+    });
+    if (!html) html = '<div class="dt-empty">该类器械暂无单独安全条目。</div>';
+    box.innerHTML = html;
+    if (src) src.textContent = act ? ('安全库 · 器械 + 动作：' + act.name) : '取自安全库';
+  }
+
+  /* 器械类别 → 安全库器械标签（equipment.js 的 equipTags） */
+  function eqTagsOf(type) {
+    var cfg = window.FT_EQUIP_CONFIG;
+    var c = cfg && cfg.cats ? cfg.cats[type] : null;
+    return (c && c.equipTags) ? c.equipTags.slice() : [];
+  }
+
+  /* 人体肌群小窗显隐：有器械选中或训练台动作时显示，避免空窗遮挡 3D 场景 */
+  function setHoloShow(on) {
+    var el = document.getElementById('mh');
+    if (el) el.classList.toggle('show', !!on);
+  }
+
+  /* 动作库/肌肉配置异步就绪后，刷新当前选中器械的联动信息 */
+  function refreshLinkData() {
+    if (selected) fillActs(selected);
+    else { stageActId = ''; syncStageAction(); }   /* 数据就绪后强制重算，避免缓存住空结果 */
+  }
+
+  /* 训练台（今日训练页）选中动作 → 3D 训练室肌群跟随高亮。
+     训练台点击动作时把动作 id 写入 fittwin_cur_action，本页读取后高亮其目标肌群；
+     已选中器械时以器械详情为准，取消选中后回落到训练台动作。 */
+  var stageActId = '';
+
+  function curStageAction() {
+    try { return localStorage.getItem('fittwin_cur_action') || ''; } catch (e) { return ''; }
+  }
+
+  function syncStageAction() {
+    var ML = window.FT_MLINK, HOLO = window.FT_HOLO, P = window.FT_P;
+    if (!ML || !HOLO) return;
+    if (selected) return;                  /* 器械详情优先 */
+    var id = curStageAction();
+    if (!id) { HOLO.clear(); stageActId = ''; setHoloShow(false); return; }
+    var dbm = ML.db ? ML.db() : null;
+    if (!dbm || !Object.keys(dbm).length) return;   /* 动作库未就绪：留给 load 回调刷新，避免提前判空漏高亮 */
+    if (id === stageActId) return;
+    var act = ML.action(id);
+    var nm = act ? act.name : (P && P.exName ? P.exName(id) : id);
+    if (!act && !(P && P.ex && P.ex(id))) { HOLO.clear(); stageActId = ''; setHoloShow(false); return; }
+    var ids = ML.muscleIdsOfAction(id);
+    stageActId = id;
+    var holoReady = HOLO.isReady ? HOLO.isReady() : true;
+    HOLO.highlight(ids.main, {
+      sub: ids.sub,
+      label: '训练台当前动作：' + nm,
+      emptyText: '该动作在肌群库中暂无对应高亮区域'
+    });
+    setHoloShow(true);
+    if (!holoReady) {
+      /* 小窗模型重新加载期间先给出可读反馈，就绪后自动切换到“已高亮” */
+      var mn = document.getElementById('mh-name');
+      if (mn) mn.textContent = '训练台当前动作：' + nm;
+      var mt = document.getElementById('mh-tip');
+      if (mt) mt.textContent = '目标肌群高亮加载中…';
+      setStatus('训练台当前动作：' + nm + ' · 目标肌群高亮加载中…');
+      (function waitHolo(n) {
+        if (window.FT_HOLO && window.FT_HOLO.isReady && window.FT_HOLO.isReady()) {
+          if (stageActId === id && !selected) setStatus('训练台当前动作：' + nm + ' · 目标肌群已高亮');
+          return;
+        }
+        if (n <= 0) return;
+        setTimeout(function () { waitHolo(n - 1); }, 400);
+      })(30);
+      return;
+    }
+    setStatus('训练台当前动作：' + nm + ' · 目标肌群已高亮');
   }
 
   function tickClock() {
@@ -1187,42 +1415,42 @@
     bg.addColorStop(0, '#061018'); bg.addColorStop(0.55, '#07141d'); bg.addColorStop(1, '#040b11');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     /* 网格 */
-    g.strokeStyle = 'rgba(0,229,255,0.055)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(43,240,178,0.055)'; g.lineWidth = 1;
     for (var x = 0; x < W; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     for (var y = 0; y < H; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     /* 顶栏 */
-    g.fillStyle = 'rgba(0,229,255,0.08)'; g.fillRect(0, 0, W, 76);
-    g.strokeStyle = 'rgba(0,229,255,0.34)'; g.beginPath(); g.moveTo(0, 76); g.lineTo(W, 76); g.stroke();
-    g.fillStyle = '#9fefff'; g.font = '600 27px "Consolas","Microsoft YaHei",monospace';
+    g.fillStyle = 'rgba(43,240,178,0.08)'; g.fillRect(0, 0, W, 76);
+    g.strokeStyle = 'rgba(43,240,178,0.34)'; g.beginPath(); g.moveTo(0, 76); g.lineTo(W, 76); g.stroke();
+    g.fillStyle = '#93F2DA'; g.font = '600 27px "Consolas","Microsoft YaHei",monospace';
     g.fillText('FIT-TWIN  /  LIVE DIGITAL TWIN', 32, 48);
-    g.fillStyle = 'rgba(124,255,61,0.95)'; g.font = '500 20px "Consolas",monospace';
+    g.fillStyle = 'rgba(107,255,208,0.95)'; g.font = '500 20px "Consolas",monospace';
     g.fillText('● ONLINE', 1010, 46);
-    g.fillStyle = '#5e8597'; g.font = '400 17px "Consolas",monospace';
+    g.fillStyle = '#5E8079'; g.font = '400 17px "Consolas",monospace';
     g.fillText('AREA A-01 · 力量 / 有氧', 800, 46);
 
     /* 左：使用率 */
-    g.fillStyle = '#5d8798'; g.font = '500 22px "Consolas","Microsoft YaHei",monospace';
+    g.fillStyle = '#5E8079'; g.font = '500 22px "Consolas","Microsoft YaHei",monospace';
     g.fillText('器械使用率 / OCCUPANCY', 40, 128);
     var occ = s.occ || 0;
     g.fillStyle = '#EAFBFF'; g.font = '800 138px "Arial Black","Consolas",sans-serif';
     g.fillText(String(occ), 36, 264);
     var nw = g.measureText(String(occ)).width;
-    g.fillStyle = '#00E5FF'; g.font = '700 54px "Consolas",monospace'; g.fillText('%', 44 + nw, 258);
+    g.fillStyle = '#2BF0B4'; g.font = '700 54px "Consolas",monospace'; g.fillText('%', 44 + nw, 258);
     g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(40, 292, 390, 12);
-    g.fillStyle = '#00E5FF'; g.fillRect(40, 292, 390 * occ / 100, 12);
-    g.fillStyle = '#6e8a9a'; g.font = '400 18px "Consolas",monospace';
+    g.fillStyle = '#2BF0B4'; g.fillRect(40, 292, 390 * occ / 100, 12);
+    g.fillStyle = '#6E8A86'; g.font = '400 18px "Consolas",monospace';
     g.fillText('RUNNING ' + s.run + '  ·  IDLE ' + s.idle + '  ·  ALARM ' + s.alarm, 40, 338);
 
     /* 环形仪表 */
     var cx = 1000, cy = 250, r = 112;
     g.lineWidth = 18; g.strokeStyle = 'rgba(255,255,255,0.08)';
     g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
-    g.strokeStyle = '#00E5FF'; g.shadowColor = '#00E5FF'; g.shadowBlur = 18;
+    g.strokeStyle = '#2BF0B4'; g.shadowColor = '#2BF0B4'; g.shadowBlur = 18;
     g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * occ / 100); g.stroke();
     g.shadowBlur = 0;
     g.fillStyle = '#EAFBFF'; g.font = '700 54px "Consolas",monospace'; g.textAlign = 'center';
     g.fillText(occ + '%', cx, cy + 8);
-    g.fillStyle = '#5e8597'; g.font = '400 17px "Consolas",monospace'; g.textAlign = 'center';
+    g.fillStyle = '#5E8079'; g.font = '400 17px "Consolas",monospace'; g.textAlign = 'center';
     g.fillText('REAL-TIME LOAD', cx, cy + 44);
 
     /* 右侧下：本周训练 / PR / 容量 */
@@ -1233,16 +1461,16 @@
       ['VOLUME', (s.volume >= 1000 ? (s.volume / 1000).toFixed(1) + ' t' : s.volume + ' kg'), 1100, 400]
     ];
     cards.forEach(function (c) {
-      g.fillStyle = 'rgba(0,229,255,0.05)'; g.fillRect(c[2], 370, 140, 88);
-      g.strokeStyle = 'rgba(0,229,255,0.16)'; g.strokeRect(c[2], 370, 140, 88);
-      g.fillStyle = '#5e8597'; g.font = '400 13px "Consolas",monospace'; g.fillText(c[0], c[2] + 12, 394);
+      g.fillStyle = 'rgba(43,240,178,0.05)'; g.fillRect(c[2], 370, 140, 88);
+      g.strokeStyle = 'rgba(43,240,178,0.16)'; g.strokeRect(c[2], 370, 140, 88);
+      g.fillStyle = '#5E8079'; g.font = '400 13px "Consolas",monospace'; g.fillText(c[0], c[2] + 12, 394);
       g.fillStyle = '#D9FBFF'; g.font = '600 24px "Consolas","Microsoft YaHei",monospace'; g.fillText(c[1], c[2] + 12, 432);
     });
     /* 底栏 */
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 470, W, 42);
-    g.fillStyle = '#416172'; g.font = '400 15px "Consolas",monospace';
+    g.fillStyle = '#476663'; g.font = '400 15px "Consolas",monospace';
     g.fillText('LOCAL DATA · 30s SYNC · MY TRAINING DESK', 32, 497);
-    g.textAlign = 'right'; g.fillStyle = 'rgba(0,229,255,0.65)';
+    g.textAlign = 'right'; g.fillStyle = 'rgba(43,240,178,0.65)';
     g.fillText('MY TRAINING DESK  ·  PERSONAL BUILD', W - 32, 497);
     screenTex.needsUpdate = true;
   }
@@ -1560,6 +1788,7 @@
     if (!m) return;
     if (selected && selected !== m) highlight(selected, false);
     selected = m;
+    dtActId = null;                 /* 换器械时回到整台器械视角 */
     highlight(m, true);
     fillDetail(m);
     document.getElementById('detail').classList.add('show');
@@ -1595,10 +1824,13 @@
   function clearSelection() {
     if (selected) highlight(selected, false);
     selected = null;
+    dtActId = null;
     document.getElementById('detail').classList.remove('show');
     tag3d.classList.remove('show');
     selRing.visible = false;
     walk.focus = null;
+    stageActId = '';                /* 回到训练台动作 / 清空高亮 */
+    syncStageAction();
   }
 
   document.getElementById('dt-close').addEventListener('click', function () {
@@ -1923,9 +2155,10 @@
   syncMachines();
   tickClock();
   drawScreen(stats);
-  setInterval(refreshStats, 2600);
-  setInterval(syncMachines, 5000);
-  setInterval(tickClock, 1000);
+  /* 句柄留存，供 __FT_DISPOSE 在离开 3D 训练室时清理，避免定时器残留到其他视图 */
+  var ivStats = setInterval(refreshStats, 2600);
+  var ivSync = setInterval(syncMachines, 5000);
+  var ivClock = setInterval(tickClock, 1000);
   /* 训练记录 / 设备数据变化时，即时同步器械状态 */
   if (window.FitTwin) {
     window.FitTwin.on(syncMachines);
@@ -1974,6 +2207,8 @@
     loaderDone = true;
     loader.classList.add('hide');
     setStatus('训练空间已就绪 · 器械状态实时同步');
+    /* 若训练台已选动作，就绪文案不应覆盖「动作 → 肌群高亮」的联动状态 */
+    if (!selected) { stageActId = ''; syncStageAction(); }
   }
   texMgr.onProgress = function (url, loaded, total) {
     if (!loader || loaderDone) return;
@@ -1985,13 +2220,37 @@
   /* 兜底：极端网络下最多等 12s，避免永远卡在加载页 */
   setTimeout(hideLoader, 12000);
 
+  /* ---------- 器械—动作—肌群联动（数据取自动作库 / 器械库 / 肌群库） ---------- */
+  if (window.FT_HOLO) {
+    window.FT_HOLO.init();
+    /* 人体小窗异步就绪后补一次同步，保证「训练台已选动作」进页面就能看到高亮 */
+    (function waitHolo(n) {
+      if (!window.FT_HOLO) return;
+      if (window.FT_HOLO.isReady()) { stageActId = ''; syncStageAction(); return; }
+      if (n <= 0) return;
+      setTimeout(function () { waitHolo(n - 1); }, 400);
+    })(20);
+  }
+  if (window.FT_MLINK) {
+    window.FT_MLINK.load().then(function () { refreshLinkData(); }).catch(function () {});
+  }
+  /* 训练台切换动作（另一页面写入 localStorage）→ 本页跟随高亮 */
+  on(window, 'storage', function (e) {
+    if (e.key === 'fittwin_cur_action') { stageActId = ''; syncStageAction(); }
+  });
+  syncStageAction();
+
   /* ---------- 回收 ---------- */
   window.__FT_DISPOSE = function () {
     disposed = true;
+    if (ivStats) { clearInterval(ivStats); ivStats = null; }
+    if (ivSync) { clearInterval(ivSync); ivSync = null; }
+    if (ivClock) { clearInterval(ivClock); ivClock = null; }
     if (rafId) cancelAnimationFrame(rafId);
     listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
     listeners.length = 0;
     document.body.classList.remove('ft-cinema');
+    if (window.FT_HOLO && window.FT_HOLO.dispose) window.FT_HOLO.dispose();
     if (scene.environment && scene.environment.dispose) scene.environment.dispose();
     var geoSet = {}, matSet = {}, texSet = {};
     scene.traverse(function (o) {

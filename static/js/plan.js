@@ -98,10 +98,10 @@
 
   /* 强度 → 颜色 */
   function pctColor(p, cat) {
-    if (cat === 'mobility') return '#2F6E8F';
-    if (p <= 70) return '#2F6E8F';
-    if (p <= 80) return '#00E5FF';
-    if (p <= 88) return '#7CFF3D';
+    if (cat === 'mobility') return '#4A5551';
+    if (p <= 70) return '#4A5551';
+    if (p <= 80) return '#2BF0B4';
+    if (p <= 88) return '#6BFFD0';
     if (p <= 95) return '#FFA63D';
     return '#FF4D4D';
   }
@@ -312,13 +312,13 @@ window.__PLAN = { state: state, MODULES: MODULES, PRESETS: PRESETS, ATHLETES: AT
     var slot = W / n;
     var bw = Math.min(46, slot * 0.56);
     var svg = '<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="rgba(0,229,255,.95)"/><stop offset="100%" stop-color="rgba(0,229,255,.18)"/>' +
+      '<stop offset="0%" stop-color="rgba(43,240,178,.95)"/><stop offset="100%" stop-color="rgba(43,240,178,.18)"/>' +
       '</linearGradient></defs>';
     /* 基线（真实数据） */
     var by = H - padB - (state.baselineAu / maxAu) * (H - padB - padT);
     svg += '<line x1="0" y1="' + by.toFixed(1) + '" x2="' + W + '" y2="' + by.toFixed(1) +
-      '" stroke="rgba(124,255,61,.55)" stroke-width="1" stroke-dasharray="4 4"/>';
-    svg += '<text x="4" y="' + (by - 4).toFixed(1) + '" fill="rgba(124,255,61,.75)" font-size="9" font-family="Consolas">本周实际 ' + Math.round(state.baselineAu).toLocaleString() + ' AU</text>';
+      '" stroke="rgba(107,255,208,.55)" stroke-width="1" stroke-dasharray="4 4"/>';
+    svg += '<text x="4" y="' + (by - 4).toFixed(1) + '" fill="rgba(107,255,208,.75)" font-size="9" font-family="Consolas">本周实际 ' + Math.round(state.baselineAu).toLocaleString() + ' AU</text>';
 
     state.plan.forEach(function (p, i) {
       var x = i * slot + (slot - bw) / 2;
@@ -328,11 +328,11 @@ window.__PLAN = { state: state, MODULES: MODULES, PRESETS: PRESETS, ATHLETES: AT
       svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) +
         '" rx="2" fill="' + fill + '" data-i="' + i + '"/>';
       var acwr = weekAcwr(i);
-      var tc = acwr > 1.5 ? '#FF6B3D' : acwr > 1.3 ? '#FFA63D' : 'rgba(124,255,61,.9)';
+      var tc = acwr > 1.5 ? '#FF6B3D' : acwr > 1.3 ? '#FFA63D' : 'rgba(107,255,208,.9)';
       svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) +
         '" text-anchor="middle" fill="' + tc + '" font-size="9" font-family="Consolas">' + acwr.toFixed(2) + '</text>';
       svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 4) +
-        '" text-anchor="middle" fill="#54677D" font-size="9" font-family="Consolas">W' + (i + 1) + '</text>';
+        '" text-anchor="middle" fill="#5E6367" font-size="9" font-family="Consolas">W' + (i + 1) + '</text>';
     });
     $('#gl-svg').innerHTML = svg;
 

@@ -1,7 +1,7 @@
 /* FIT-TWIN · 会员档案与订阅 */
 (function () {
   var FT = window.FitTwin, $ = function (i) { return document.getElementById(i); };
-  var CY = '#00E5FF', LM = '#7CFF3D', OR = '#FF6B3D', DIM = '#7D93AB';
+  var CY = '#2BF0B4', LM = '#6BFFD0', OR = '#FF6B3D', DIM = '#8B9095';
   var PLANS = ['免费版', 'Pro 会员', '教练版', '企业版'];
   var COACHES = ['张教练', '李教练', '王教练'];
   var sel = null, chart = null;
@@ -110,15 +110,15 @@
     var data = PLANS.map(function (p) { return { name: p, value: agg[p].v, n: agg[p].n }; });
     chart.setOption({
       tooltip: {
-        trigger: 'item', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(0,229,255,.3)',
-        textStyle: { color: '#E8F4FF', fontSize: 11 },
+        trigger: 'item', backgroundColor: 'rgba(8,14,24,.94)', borderColor: 'rgba(43,240,178,.3)',
+        textStyle: { color: '#F0F2F2', fontSize: 11 },
         formatter: function (p) { return p.name + '<br/>MRR ' + p.value + ' 元 · ' + p.data.n + ' 人 · ' + p.percent + '%'; }
       },
       legend: { bottom: 0, textStyle: { color: DIM, fontSize: 10 }, itemWidth: 10, itemHeight: 8 },
-      color: [ '#44556B', CY, LM, OR],
+      color: [ '#4E5256', CY, LM, OR],
       series: [{
         type: 'pie', radius: ['46%', '70%'], center: ['50%', '44%'], avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#05080F', borderWidth: 2 },
+        itemStyle: { borderColor: '#060608', borderWidth: 2 },
         label: { color: DIM, fontSize: 10, formatter: '{b}\n{c} 元' },
         labelLine: { lineStyle: { color: 'rgba(255,255,255,.2)' } },
         data: data

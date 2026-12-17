@@ -7,8 +7,15 @@ data/
 # 测试截图与临时文件
 shots/
 backup/
+tmp/
+temp_state.json
+logs_server.txt
 .edge-*/
 .slidep/
+
+# 备份文件不公开
+*.bak
+*.bak-*
 
 # WorkBuddy 项目数据
 .workbuddy/
