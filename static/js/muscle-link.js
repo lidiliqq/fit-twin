@@ -130,22 +130,32 @@
   }
 
   /* 动作 -> { main, sub } 肌群 id 列表
-     main：肌群库 plan 已登记该动作的肌群（与肌肉图谱面板口径一致）
-     sub ：动作库 secondary 肌群映射后，去掉 main 的部分
-     动作库没有条目时退化为肌群库反查结果，不臆造。 */
+     ── 口径（避免胸肩区域发光球叠成一团）──
+     main 只取动作库权威标注的主动肌：target + muscles + secondary。
+         这些是动作库对「这个动作真正练哪里」的定义，数量天然收敛（多为 2–4 个）。
+     sub  取肌群库 plan 反查结果（哪些肌群的计划登记了该动作）——属关联/协同，
+         仅作次级弱高亮；动作库 secondary 中未进 main 的也并入 sub。
+     动作库完全没有条目时，才退化为 plan 反查（不臆造）。
+     另设数量上限：main ≤ 4、sub ≤ 6，防止个别动作映射过宽导致高亮点堆叠。 */
+  var MAIN_CAP = 4, SUB_CAP = 6;
   function muscleIdsOfAction(actId) {
     var planIds = planMusclesOf(actId).filter(known);
     var lib = libOf(actId);
-    var libMain = [], libSub = [];
+    var main = [], sub = [];
     if (lib) {
-      libMain = uniq(idsOfMusName(lib.target).concat(idsOfMusName(lib.muscles))).filter(known);
-      (lib.secondary || []).forEach(function (en) {
-        libSub = libSub.concat(idsOfMusName(en));
-      });
-      libSub = uniq(libSub).filter(known);
+      /* 主动肌：优先 target，其次 muscles；secondary 也视为主动肌范畴但排在后面 */
+      var active = uniq(
+        idsOfMusName(lib.target)
+          .concat(idsOfMusName(lib.muscles))
+          .concat((lib.secondary || []).reduce(function (a, en) { return a.concat(idsOfMusName(en)); }, []))
+      ).filter(known);
+      main = active.slice(0, MAIN_CAP);
+      /* 次级：plan 反查（去掉已是 main 的） */
+      sub = uniq(planIds).filter(function (id) { return main.indexOf(id) < 0; }).slice(0, SUB_CAP);
+    } else {
+      /* 动作库无条目：退化用 plan 反查当 main（仍然限额） */
+      main = uniq(planIds).slice(0, MAIN_CAP);
     }
-    var main = uniq(planIds.concat(libMain));
-    var sub = uniq(libSub).filter(function (id) { return main.indexOf(id) < 0; });
     return { main: main, sub: sub };
   }
 

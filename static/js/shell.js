@@ -44,7 +44,7 @@
   var view = document.getElementById('sh-view');
   var shell = document.getElementById('sh-shell');
   /* 静态资源版本戳：JS/CSS 改动后改这里，避免浏览器读到旧缓存 */
-  var BUILD = '20261213i';
+  var BUILD = '20261218a';
   var bTitle = document.getElementById('sh-btitle'), bSub = document.getElementById('sh-bsub');
   var fPage = document.getElementById('sh-fpage');
   var links = [].slice.call(document.querySelectorAll('#sh-menu a'));
@@ -187,4 +187,21 @@
   else {
     go('dashboard', false);
   }
+
+  /* 空闲时预热人体 GLB：3D 训练室/动作库/肌肉图谱共用同一个 13MB 模型，
+     首次进入时常因下载+解析卡十几秒。这里在浏览器空闲、且网络不忙时提前拉到
+     HTTP 缓存，用户真正进入 3D 视图时直接命中缓存，明显缩短等待。
+     用 low 优先级 fetch，不阻塞首屏关键资源。 */
+  try {
+    var warm = function () {
+      if (window.fetch) {
+        fetch('static/models/human-muscles-rigged.glb', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+          .then(function (buf) { if (buf) window.__FT_GLB_BUF = buf; })
+          .catch(function () {});
+      }
+    };
+    if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 1500);
+  } catch (e) {}
 })();

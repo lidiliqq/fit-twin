@@ -2129,7 +2129,20 @@
   }
 
   /* ---------- 渲染循环 ---------- */
-  var frames = 0, fpsAcc = 0;
+  var frames = 0, fpsAcc = 0, lowFpsSec = 0, degraded = false;
+  function maybeDegrade(fps) {
+    if (degraded) return;
+    /* 连续 3 秒 FPS<26 判定为 GPU 吃紧：关掉后处理(bloom/FXAA/暗角)、降像素比到 1，
+       用画质换流畅。降级不可逆，避免来回抖动。 */
+    if (fps < 26) lowFpsSec++; else lowFpsSec = 0;
+    if (lowFpsSec >= 3) {
+      degraded = true;
+      composer = null;
+      renderer.setPixelRatio(1);
+      resize();
+      var sf2 = document.getElementById('s-fps'); if (sf2) sf2.title = '已自动降级画质以保证流畅';
+    }
+  }
   function loop() {
     if (disposed) return;
     rafId = requestAnimationFrame(loop);
@@ -2144,7 +2157,9 @@
     if (composer) composer.render(); else renderer.render(scene, camera);
     frames++; fpsAcc += dt;
     if (fpsAcc >= 1) {
-      var sf = document.getElementById('s-fps'); if (sf) sf.textContent = Math.round(frames / fpsAcc);
+      var fps = Math.round(frames / fpsAcc);
+      var sf = document.getElementById('s-fps'); if (sf) sf.textContent = fps;
+      maybeDegrade(fps);
       frames = 0; fpsAcc = 0;
     }
   }

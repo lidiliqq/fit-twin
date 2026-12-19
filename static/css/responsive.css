@@ -1,0 +1,134 @@
+/* ============================================================
+   responsive.css —— 全站响应式统一收口（常驻加载，media=all）
+   目标：从窄手机(320)到宽屏(1920)自动适配，杜绝竖排/重叠/横向溢出
+   加载顺序：放在所有主题/视图 CSS 之后，同权重覆盖前面规则
+   断点体系：≥1280 三栏 / 900-1279 收窄 / 600-899 两栏 / <600 单栏
+   ============================================================ */
+
+/* ---------- 0. 全局基建 ---------- */
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video, canvas, svg { max-width: 100%; }
+#sh-view { overflow-x: hidden; }
+/* 所有 flex/grid 子项默认允许收缩，杜绝内容把容器撑破导致竖排 */
+.vp-info, .vp-bar, .stage-top, .st-l, .st-r, .d-head,
+.ap-ex, .ap-ex-l, .ap-wd-hd, .ai-plan-title, .ap-field, .ap-actions { min-width: 0; }
+
+/* ---------- 1. 竖排文字根治（动作手册·视频信息条作者名） ---------- */
+/* 截图问题：中间栏被挤窄时 #vp-author 逐字竖排。
+   根因：.vp-info 是 flex 子项，被两个 flex:none 按钮挤压到极窄，且 span 无换行保护。
+   修复：作者行强制正常换行 + 任意处断词；窄屏时 .vp-bar 换行、信息条独占整行。 */
+#vp-author, .vp-info span {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  line-height: 1.4;
+}
+.vp-bar { flex-wrap: wrap !important; }
+/* 信息条保底 240px：宽屏与按钮同行，中间栏变窄时自动换行且不竖排 */
+.vp-info { flex: 1 1 240px !important; min-width: 200px; }
+.vp-bar > .vp-src { flex: 0 1 auto; }
+
+/* ---------- 2. 播放器顶部控件重叠根治（动作手册·标题层与速度条层叠） ---------- */
+/* 截图问题：标题「杠铃深蹲」、部位标签、播放速度条、下一帧挤在同一区域。
+   修复：给标题区留出固定顶部空间，速度条/控制条落到其下方，互不覆盖。 */
+#sh-view[data-page="library"] .stage-top { z-index: 8; }
+#sh-view[data-page="library"] .stage-top .st-l { max-width: 62%; }
+#sh-view[data-page="library"] .stage-top .st-l b {
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.3;
+}
+/* 播放控制条（速度/下一帧）在视频面板内正常流式，不与绝对定位标题叠 */
+#sh-view[data-page="library"] .vp-speed { flex-wrap: wrap; row-gap: 6px; }
+#sh-view[data-page="library"] .vp-bar { position: relative; z-index: 2; }
+
+/* ---------- 3. 三栏布局统一断点（动作手册 #app） ---------- */
+/* 用 minmax(0,1fr) 替代裸 1fr，防止中间列被固定列挤压塌陷 */
+#sh-view[data-page="library"] #app {
+  grid-template-columns: clamp(220px, 20vw, 296px) minmax(0, 1fr) clamp(260px, 24vw, 348px);
+}
+/* 大屏：维持宽三栏 */
+@media (min-width: 1280px) {
+  #sh-view[data-page="library"] #app {
+    grid-template-columns: 296px minmax(0, 1fr) 348px;
+  }
+}
+/* 中屏 900-1279：收窄两侧，中间保底 */
+@media (min-width: 900px) and (max-width: 1279px) {
+  #sh-view[data-page="library"] #app {
+    grid-template-columns: clamp(200px, 21vw, 240px) minmax(0, 1fr) clamp(230px, 24vw, 280px);
+  }
+  #sh-view[data-page="library"] #detail { padding: 18px 14px 28px; }
+  #sh-view[data-page="library"] .lib-head,
+  #sh-view[data-page="library"] .search { padding-left: 14px; padding-right: 14px; }
+  #sh-view[data-page="library"] .chips { padding-left: 14px; padding-right: 14px; }
+}
+/* 窄屏 <900：三栏改上下堆叠（舞台优先，列表/详情在下） */
+@media (max-width: 899px) {
+  #sh-view[data-page="library"] #app {
+    display: flex; flex-direction: column; height: auto; min-height: 100%;
+  }
+  #sh-view[data-page="library"] #stage {
+    order: -1; height: auto; min-height: 300px; flex: none;
+  }
+  /* 手机：视频面板按内容自然撑高，内部元素不被压缩重叠 */
+  #sh-view[data-page="library"] .video-pane { min-height: 460px; }
+  #sh-view[data-page="library"] .gif-wrap { flex: 0 0 auto; padding: 8px 0 4px; }
+  #sh-view[data-page="library"] .gif-credit { margin-top: 2px; }
+  #sh-view[data-page="library"] #lib { order: 1; }
+  #sh-view[data-page="library"] #detail { order: 2; overflow: visible; }
+  #sh-view[data-page="library"] .list { max-height: 340px; }
+  #sh-view[data-page="library"] .stage-top { padding: 12px 14px 8px; }
+  #sh-view[data-page="library"] .stage-top .st-l { max-width: 70%; }
+}
+
+/* ---------- 3b. 手机：视频面板给绝对定位标题条让出顶部空间 ---------- */
+/* 标题条 .stage-top 是 position:absolute，本地动图模式下 .video-pane 无 padding-top，
+   窄屏舞台矮时署名/速度条与标题交叠。给视频面板顶部留白，让标题独占一条。 */
+@media (max-width: 599px) {
+  #sh-view[data-page="library"] .video-pane { padding-top: 92px !important; box-sizing: border-box; }
+  #sh-view[data-page="library"] .vp-speed { padding-top: 8px; padding-bottom: 8px; }
+  #sh-view[data-page="library"] .stage-top { padding: 10px 14px 8px; }
+  /* 标题与部门标签竖排时占位可控 */
+  #sh-view[data-page="library"] .stage-top .st-l b { font-size: 16px; }
+}
+
+/* ---------- 4. 3D 训练室（stage）窄屏适配 ---------- */
+@media (max-width: 899px) {
+  #sh-view[data-page="stage"] #app { height: auto; min-height: 100%; }
+  #sh-view[data-page="stage"] #stage { min-height: 60vh; }
+}
+
+/* ---------- 5. 总览/今日训练/记录/进度/身体/AI 卡片网格收口 ---------- */
+/* 1180 以下两列网格改单列；KPI 条允许换行 */
+@media (max-width: 1180px) {
+  #sh-view[data-page="dashboard"] .g23,
+  #sh-view[data-page="dashboard"] .g3,
+  #sh-view[data-page="progress"] .g23,
+  #sh-view[data-page="progress"] .g3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 899px) {
+  #sh-view:not([data-page="library"]):not([data-page="stage"]) #app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 身体数据指标条：窄屏两列 */
+  #sh-view[data-page="body"] aside .panel:first-child { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 手机：卡片内边距收紧、标题不竖排 */
+@media (max-width: 599px) {
+  #sh-view .card, #sh-view .panel { padding: 14px; }
+  #sh-view .card h4, #sh-view .panel h3,
+  #sh-view .ov-ttl h3, #sh-view .d-head h2 { white-space: normal; overflow-wrap: anywhere; }
+  #sh-view .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 表格横向可滚动而非撑破容器 */
+  #sh-view table { display: block; width: 100%; overflow-x: auto; }
+}
+
+/* ---------- 6. 触屏目标 ≥44px（手机） ---------- */
+@media (max-width: 899px) {
+  #sh-view button, #sh-view .chip, #sh-view .ap-chip,
+  #sh-view .sp-btn, #sh-view .tb { min-height: 44px; }
+}
+
+/* ---------- 7. 高度用 dvh 兼容移动地址栏 ---------- */
+@supports (height: 100dvh) {
+  #sh-view { min-height: 100dvh; }
+}

@@ -32,8 +32,10 @@
     state.loading = true;
 
     var w = cv.clientWidth || 236, h = cv.clientHeight || 300;
-    var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true });
+    /* 小窗只有 236×300，2× 像素比在软件渲染/集成显卡下白白翻 4 倍像素负担；
+       1.25× 肉眼几乎无差，但加载与旋转明显更顺。 */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(w, h, false);
 
     var scene = new THREE.Scene();
@@ -47,18 +49,22 @@
     var root = new THREE.Group();
     scene.add(root);
 
+    /* 发光球用「正常混合 + 低透明」而非 Additive：
+       主动肌集中时（如肩推的三角肌三束）多球叠加，Additive 会累积成一团白光，
+       看不到肌群边界。NormalBlending + 低 opacity 让相邻球各自可辨、不爆白。 */
     var glowMat = new THREE.MeshBasicMaterial({
-      color: 0x2bf0b4, transparent: true, opacity: 0.34,
-      blending: THREE.AdditiveBlending, depthWrite: false
+      color: 0x2bf0b4, transparent: true, opacity: 0.16,
+      blending: THREE.NormalBlending, depthWrite: false
     });
     var glowMainMat = new THREE.MeshBasicMaterial({
-      color: 0x6bffd0, transparent: true, opacity: 0.5,
-      blending: THREE.AdditiveBlending, depthWrite: false
+      color: 0x6bffd0, transparent: true, opacity: 0.30,
+      blending: THREE.NormalBlending, depthWrite: false
     });
     var glowGroup = new THREE.Group();
     root.add(glowGroup);
 
-    var sphereGeo = new THREE.SphereGeometry(1, 20, 16);
+    /* 发光球分段 20×16→12×10：小窗里球很小，分段减半肉眼无差，但顶点数少 60% */
+    var sphereGeo = new THREE.SphereGeometry(1, 12, 10);
 
     /* r128 里 Box3.setFromObject 对蒙皮网格给的是「未蒙皮的原始几何盒」（一个 2.35 的方盒），
        与本身体型完全不符；骨骼蒙皮后的真实位置要按顶点逐个 boneTransform 采样。
@@ -70,7 +76,8 @@
       var p = mesh.geometry.attributes.position;
       var bb = new THREE.Box3();
       var v = new THREE.Vector3();
-      var step = Math.max(1, Math.floor(p.count / 400));
+      /* 采样点 400→200：测身高/中心够用，boneTransform 开销减半 */
+      var step = Math.max(1, Math.floor(p.count / 200));
       for (var i = 0; i < p.count; i += step) {
         v.fromBufferAttribute(p, i);
         if (mesh.boneTransform) { try { mesh.boneTransform(i, v); } catch (e) { continue; } }
@@ -80,7 +87,8 @@
     }
 
     var loader = new THREE.GLTFLoader();
-    loader.load('static/models/human-muscles-rigged.glb', function (g) {
+    var GLB_URL = 'static/models/human-muscles-rigged.glb';
+    function onModel(g) {
       var model = g.scene;
       /* 炭黑人体：底色压暗但保留可见轮廓（纯 0x1b262b 在炭黑面板上等于隐形），
          高亮仍交给区域球，只把轮廓与微弱骨骼面光提亮到「看得见人」的程度 */
@@ -107,16 +115,21 @@
       /* 蒙皮网格的骨骼矩阵要到渲染时才更新，加载瞬间量到的高度并不可信，
          因此交给渲染循环里 fitBody() 逐帧校正（最多 5 次），收敛后再亮出小窗。 */
       state.pending = { model: model, body: body, tries: 0 };
-    }, undefined, function () {      var ld = document.getElementById('mh-loader');
-      if (ld) ld.style.display = 'none';
-      applyPending();
-    }, undefined, function () {
+    }
+    function onModelErr() {
       state.loading = false;
       var ld = document.getElementById('mh-loader');
-      if (ld) { ld.style.display = 'none'; }
+      if (ld) ld.style.display = 'none';
       var tip = document.getElementById('mh-tip');
       if (tip) tip.textContent = '人体模型未加载，肌群高亮暂不可用';
-    });
+    }
+    /* 优先复用 shell 空闲预热的 ArrayBuffer（省一次下载），否则常规 load */
+    if (window.__FT_GLB_BUF) {
+      try { loader.parse(window.__FT_GLB_BUF, '', onModel, onModelErr); }
+      catch (e) { loader.load(GLB_URL, onModel, undefined, onModelErr); }
+    } else {
+      loader.load(GLB_URL, onModel, undefined, onModelErr);
+    }
 
     /* 鼠标拖拽水平旋转 */
     var lastX = 0;
@@ -150,7 +163,9 @@
       var m = measureBody(pd.body);
       if (!m) return;
       var need = 1.7 / m.h;
-      if (Math.abs(need - 1) > 0.02 && pd.tries < 5) {
+      /* 阈值 0.02→0.06、最多 5→3 次：一次缩放即可收敛，少等 2 帧渲染。
+         小窗尺度误差 6% 视觉上无感，但能显著缩短「高亮加载中…」的等待。 */
+      if (Math.abs(need - 1) > 0.06 && pd.tries < 3) {
         pd.model.scale.multiplyScalar(need);
         pd.tries++;
         root.updateMatrixWorld(true);
@@ -184,13 +199,20 @@
     state.api = { root: root, glow: glowGroup, geo: sphereGeo, matSub: glowMat, matMain: glowMainMat, renderer: renderer };
     state.scene = scene; state.camera = camera; state.frames = 0;   /* 调试与自检用 */
 
-    (function loop() {
+    /* 小窗节流到 ~30fps：自动旋转 30fps 肉眼已足够顺滑，
+       但渲染调用减半，能与主场景 3D 争用 GPU 时明显减负。
+       文档隐藏时完全停帧，切回来自动恢复。 */
+    var lastDraw = 0;
+    (function loop(ts) {
       if (!state.api || state.api.renderer !== renderer) { state.raf = 0; return; }   /* 已销毁则停止 */
-      if (state.spin && !state.drag) root.rotation.y += 0.0045;
+      state.raf = window.requestAnimationFrame(loop);
+      if (document.hidden) return;
+      if (ts - lastDraw < 32) return;   /* ~30fps */
+      lastDraw = ts;
+      if (state.spin && !state.drag) root.rotation.y += 0.009;  /* 频率减半→步长加倍，转速不变 */
       if (state.pending) fitBody();   /* 骨骼矩阵更新后再逐帧校正身高与脚底对齐 */
       renderer.render(scene, camera);
       state.frames++;
-      state.raf = window.requestAnimationFrame(loop);
     })();
   }
 
@@ -241,7 +263,8 @@
         var off = state.off || { x: 0, y: 0, z: 0 };
         [1, -1].forEach(function (sx) {
           var mesh = new THREE.Mesh(api.geo, isMain ? api.matMain : api.matSub);
-          mesh.scale.setScalar(rad * k * (isMain ? 1.06 : 0.92));
+          /* 半径收敛：主肌 0.82、次级 0.6，避免相邻肌群（三角肌三束/胸肩交界）大面积重叠 */
+          mesh.scale.setScalar(rad * k * (isMain ? 0.82 : 0.60));
           mesh.position.set(off.x + sx * x * k, off.y + y * k, off.z + z * k);
           mesh.renderOrder = 3;
           api.glow.add(mesh);
